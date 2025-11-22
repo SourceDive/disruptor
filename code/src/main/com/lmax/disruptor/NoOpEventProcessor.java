@@ -19,8 +19,7 @@ package com.lmax.disruptor;
  * No operation version of a {@link EventProcessor} that simply tracks a {@link Sequencer}.
  * This is useful in tests or for pre-filling a {@link RingBuffer} from a publisher.
  */
-public final class NoOpEventProcessor implements EventProcessor
-{
+public final class NoOpEventProcessor implements EventProcessor {
     private final SequencerFollowingSequence sequence;
 
     /**
@@ -28,40 +27,33 @@ public final class NoOpEventProcessor implements EventProcessor
      *
      * @param sequencer to track.
      */
-    public NoOpEventProcessor(final Sequencer sequencer)
-    {
+    public NoOpEventProcessor(final Sequencer sequencer) {
         sequence = new SequencerFollowingSequence(sequencer);
     }
 
     @Override
-    public Sequence getSequence()
-    {
+    public Sequence getSequence() {
         return sequence;
     }
 
     @Override
-    public void halt()
-    {
+    public void halt() {
     }
 
     @Override
-    public void run()
-    {
+    public void run() {
     }
 
-    private static final class SequencerFollowingSequence extends Sequence
-    {
+    private static final class SequencerFollowingSequence extends Sequence {
         private final Sequencer sequencer;
 
-        private SequencerFollowingSequence(final Sequencer sequencer)
-        {
+        private SequencerFollowingSequence(final Sequencer sequencer) {
             super(Sequencer.INITIAL_CURSOR_VALUE);
             this.sequencer = sequencer;
         }
 
         @Override
-        public long get()
-        {
+        public long get() {
             return sequencer.getCursor();
         }
     }

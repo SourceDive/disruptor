@@ -20,9 +20,10 @@ import java.util.concurrent.TimeUnit;
 /**
  * Coordinator for claiming sequences for access to a data structure while tracking dependent {@link Sequence}s
  */
-public class Sequencer
-{
-    /** Set to -1 as sequence starting point */
+public class Sequencer {
+    /**
+     * Set to -1 as sequence starting point
+     */
     public static final long INITIAL_CURSOR_VALUE = -1L;
 
     private final Sequence cursor = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
@@ -35,24 +36,22 @@ public class Sequencer
      * Construct a Sequencer with the selected strategies.
      *
      * @param claimStrategy for those claiming sequences.
-     * @param waitStrategy for those waiting on sequences.
+     * @param waitStrategy  for those waiting on sequences.
      */
-    public Sequencer(final ClaimStrategy claimStrategy, final WaitStrategy waitStrategy)
-    {
+    public Sequencer(final ClaimStrategy claimStrategy, final WaitStrategy waitStrategy) {
         this.claimStrategy = claimStrategy;
         this.waitStrategy = waitStrategy;
     }
 
     /**
      * Set the sequences that will gate publishers to prevent the buffer wrapping.
-     *
+     * <p>
      * This method must be called prior to claiming sequences otherwise
      * a NullPointerException will be thrown.
      *
      * @param sequences to be to be gated on.
      */
-    public void setGatingSequences(final Sequence... sequences)
-    {
+    public void setGatingSequences(final Sequence... sequences) {
         this.gatingSequences = sequences;
     }
 
@@ -62,8 +61,7 @@ public class Sequencer
      * @param sequencesToTrack this barrier will track
      * @return the barrier gated as required
      */
-    public SequenceBarrier newBarrier(final Sequence... sequencesToTrack)
-    {
+    public SequenceBarrier newBarrier(final Sequence... sequencesToTrack) {
         return new ProcessingSequenceBarrier(waitStrategy, cursor, sequencesToTrack);
     }
 
@@ -74,8 +72,7 @@ public class Sequencer
      * @param size for the batch
      * @return the new {@link BatchDescriptor}
      */
-    public BatchDescriptor newBatchDescriptor(final int size)
-    {
+    public BatchDescriptor newBatchDescriptor(final int size) {
         return new BatchDescriptor(Math.min(size, claimStrategy.getBufferSize()));
     }
 
@@ -84,8 +81,7 @@ public class Sequencer
      *
      * @return the size of the RingBuffer.
      */
-    public int getBufferSize()
-    {
+    public int getBufferSize() {
         return claimStrategy.getBufferSize();
     }
 
@@ -94,8 +90,7 @@ public class Sequencer
      *
      * @return value of the cursor for events that have been published.
      */
-    public long getCursor()
-    {
+    public long getCursor() {
         return cursor.get();
     }
 
@@ -106,8 +101,7 @@ public class Sequencer
      * @param availableCapacity in the buffer
      * @return true if the buffer has the capacity to allocate the next sequence otherwise false.
      */
-    public boolean hasAvailableCapacity(final int availableCapacity)
-    {
+    public boolean hasAvailableCapacity(final int availableCapacity) {
         return claimStrategy.hasAvailableCapacity(availableCapacity, gatingSequences);
     }
 
@@ -116,10 +110,8 @@ public class Sequencer
      *
      * @return the claimed sequence value
      */
-    public long next()
-    {
-        if (null == gatingSequences)
-        {
+    public long next() {
+        if (null == gatingSequences) {
             throw new NullPointerException("gatingSequences must be set before claiming sequences");
         }
 
@@ -130,13 +122,12 @@ public class Sequencer
      * Claim the next event in sequence for publishing with a timeout.
      * If the timeout occurs the sequence will not be claimed and a {@link TimeoutException} will be thrown.
      *
-     * @param timeout period to wait
+     * @param timeout    period to wait
      * @param sourceUnit for the timeout period.
      * @return the claimed sequence value
      * @throws TimeoutException if the timeout period elapses
      */
-    public long next(final long timeout, final TimeUnit sourceUnit) throws TimeoutException
-    {
+    public long next(final long timeout, final TimeUnit sourceUnit) throws TimeoutException {
         waitForCapacity(1, timeout, sourceUnit);
 
         return next();
@@ -148,10 +139,8 @@ public class Sequencer
      * @param batchDescriptor to be updated for the batch range.
      * @return the updated batchDescriptor.
      */
-    public BatchDescriptor next(final BatchDescriptor batchDescriptor)
-    {
-        if (null == gatingSequences)
-        {
+    public BatchDescriptor next(final BatchDescriptor batchDescriptor) {
+        if (null == gatingSequences) {
             throw new NullPointerException("gatingSequences must be set before claiming sequences");
         }
 
@@ -165,14 +154,13 @@ public class Sequencer
      * If the timeout occurs the sequence will not be claimed and a {@link TimeoutException} will be thrown.
      *
      * @param batchDescriptor to be updated for the batch range.
-     * @param timeout period to wait
-     * @param sourceUnit for the timeout period.
+     * @param timeout         period to wait
+     * @param sourceUnit      for the timeout period.
      * @return the updated batchDescriptor.
      * @throws TimeoutException if the timeout period elapses
      */
     public BatchDescriptor next(final BatchDescriptor batchDescriptor, final long timeout, final TimeUnit sourceUnit)
-        throws TimeoutException
-    {
+            throws TimeoutException {
         waitForCapacity(batchDescriptor.getSize(), timeout, sourceUnit);
 
         return next(batchDescriptor);
@@ -184,10 +172,8 @@ public class Sequencer
      * @param sequence to be claimed.
      * @return sequence just claimed.
      */
-    public long claim(final long sequence)
-    {
-        if (null == gatingSequences)
-        {
+    public long claim(final long sequence) {
+        if (null == gatingSequences) {
             throw new NullPointerException("gatingSequences must be set before claiming sequences");
         }
 
@@ -201,8 +187,7 @@ public class Sequencer
      *
      * @param sequence to be published
      */
-    public void publish(final long sequence)
-    {
+    public void publish(final long sequence) {
         publish(sequence, 1);
     }
 
@@ -211,42 +196,36 @@ public class Sequencer
      *
      * @param batchDescriptor to be published.
      */
-    public void publish(final BatchDescriptor batchDescriptor)
-    {
+    public void publish(final BatchDescriptor batchDescriptor) {
         publish(batchDescriptor.getEnd(), batchDescriptor.getSize());
     }
 
     /**
      * Force the publication of a cursor sequence.
-     *
+     * <p>
      * Only use this method when forcing a sequence and you are sure only one publisher exists.
      * This will cause the cursor to advance to this sequence.
      *
      * @param sequence which is to be forced for publication.
      */
-    public void forcePublish(final long sequence)
-    {
+    public void forcePublish(final long sequence) {
         cursor.set(sequence);
         waitStrategy.signalAllWhenBlocking();
     }
 
-    private void publish(final long sequence, final int batchSize)
-    {
+    private void publish(final long sequence, final int batchSize) {
         claimStrategy.serialisePublishing(sequence, cursor, batchSize);
         waitStrategy.signalAllWhenBlocking();
     }
 
     private void waitForCapacity(final int capacity, final long timeout, final TimeUnit sourceUnit)
-        throws TimeoutException
-    {
+            throws TimeoutException {
         final long timeoutMs = sourceUnit.toMillis(timeout);
         final long startTime = System.currentTimeMillis();
 
-        while (!claimStrategy.hasAvailableCapacity(capacity, gatingSequences))
-        {
+        while (!claimStrategy.hasAvailableCapacity(capacity, gatingSequences)) {
             final long elapsedTime = System.currentTimeMillis() - startTime;
-            if (elapsedTime > timeoutMs)
-            {
+            if (elapsedTime > timeoutMs) {
                 throw TimeoutException.INSTANCE;
             }
         }

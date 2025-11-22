@@ -17,11 +17,10 @@ package com.lmax.disruptor;
 
 /**
  * EventProcessors waitFor events to become available for consumption from the {@link RingBuffer}
- *
+ * <p>
  * An EventProcessor will be associated with a Thread for execution.
  */
-public interface EventProcessor extends Runnable
-{
+public interface EventProcessor extends Runnable {
     /**
      * Get a reference to the {@link Sequence} being used by this {@link EventProcessor}.
      *

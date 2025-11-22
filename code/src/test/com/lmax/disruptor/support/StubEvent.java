@@ -17,52 +17,42 @@ package com.lmax.disruptor.support;
 
 import com.lmax.disruptor.EventFactory;
 
-public final class StubEvent
-{
+public final class StubEvent {
     private int value;
     private String testString;
 
-    public StubEvent(int i)
-    {
+    public StubEvent(int i) {
         this.value = i;
     }
 
-    public void copy(StubEvent event)
-    {
+    public void copy(StubEvent event) {
         value = event.value;
     }
 
-    public int getValue()
-    {
+    public int getValue() {
         return value;
     }
 
-    public void setValue(int value)
-    {
+    public void setValue(int value) {
         this.value = value;
     }
 
-    public String getTestString()
-    {
+    public String getTestString() {
         return testString;
     }
 
-    public void setTestString(final String testString)
-    {
+    public void setTestString(final String testString) {
         this.testString = testString;
     }
 
-    public final static EventFactory<StubEvent> EVENT_FACTORY = new EventFactory<StubEvent>()
-    {
-        public StubEvent newInstance()
-        {
+    public final static EventFactory<StubEvent> EVENT_FACTORY = new EventFactory<StubEvent>() {
+        public StubEvent newInstance() {
             return new StubEvent(-1);
         }
     };
 
     @Override
-    public int hashCode()
-    {
+    public int hashCode() {
         final int prime = 31;
         int result = 1;
         result = prime * result + value;
@@ -70,12 +60,11 @@ public final class StubEvent
     }
 
     @Override
-    public boolean equals(Object obj)
-    {
+    public boolean equals(Object obj) {
         if (this == obj) return true;
         if (obj == null) return false;
         if (getClass() != obj.getClass()) return false;
-        StubEvent other = (StubEvent)obj;
+        StubEvent other = (StubEvent) obj;
 
         return value == other.value;
     }

@@ -20,14 +20,13 @@ import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * {@link WorkProcessor} for ensuring each sequence is handled by only a single processor, effectively consuming the sequence.
- *
+ * <p>
  * No other {@link WorkProcessor}s in the {@link WorkerPool} will consume the same sequence.
  *
  * @param <T> event implementation storing the details for the work to processed.
  */
 public final class WorkProcessor<T>
-    implements EventProcessor
-{
+        implements EventProcessor {
     private final AtomicBoolean running = new AtomicBoolean(false);
     private final Sequence sequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
     private final RingBuffer<T> ringBuffer;
@@ -39,19 +38,18 @@ public final class WorkProcessor<T>
     /**
      * Construct a {@link WorkProcessor}.
      *
-     * @param ringBuffer to which events are published.
-     * @param sequenceBarrier on which it is waiting.
-     * @param workHandler is the delegate to which events are dispatched.
+     * @param ringBuffer       to which events are published.
+     * @param sequenceBarrier  on which it is waiting.
+     * @param workHandler      is the delegate to which events are dispatched.
      * @param exceptionHandler to be called back when an error occurs
-     * @param workSequence from which to claim the next event to be worked on.  It should always be initialised
-     * as {@link Sequencer#INITIAL_CURSOR_VALUE}
+     * @param workSequence     from which to claim the next event to be worked on.  It should always be initialised
+     *                         as {@link Sequencer#INITIAL_CURSOR_VALUE}
      */
     public WorkProcessor(final RingBuffer<T> ringBuffer,
                          final SequenceBarrier sequenceBarrier,
                          final WorkHandler<T> workHandler,
                          final ExceptionHandler exceptionHandler,
-                         final AtomicLong workSequence)
-    {
+                         final AtomicLong workSequence) {
         this.ringBuffer = ringBuffer;
         this.sequenceBarrier = sequenceBarrier;
         this.workHandler = workHandler;
@@ -60,14 +58,12 @@ public final class WorkProcessor<T>
     }
 
     @Override
-    public Sequence getSequence()
-    {
+    public Sequence getSequence() {
         return sequence;
     }
 
     @Override
-    public void halt()
-    {
+    public void halt() {
         running.set(false);
         sequenceBarrier.alert();
     }
@@ -76,10 +72,8 @@ public final class WorkProcessor<T>
      * It is ok to have another thread re-run this method after a halt().
      */
     @Override
-    public void run()
-    {
-        if (!running.compareAndSet(false, true))
-        {
+    public void run() {
+        if (!running.compareAndSet(false, true)) {
             throw new IllegalStateException("Thread is already running");
         }
         sequenceBarrier.clearAlert();
@@ -89,12 +83,9 @@ public final class WorkProcessor<T>
         boolean processedSequence = true;
         long nextSequence = sequence.get();
         T event = null;
-        while (true)
-        {
-            try
-            {
-                if (processedSequence)
-                {
+        while (true) {
+            try {
+                if (processedSequence) {
                     processedSequence = false;
                     nextSequence = workSequence.incrementAndGet();
                     sequence.set(nextSequence - 1L);
@@ -105,16 +96,11 @@ public final class WorkProcessor<T>
                 workHandler.onEvent(event);
 
                 processedSequence = true;
-            }
-            catch (final AlertException ex)
-            {
-                if (!running.get())
-                {
+            } catch (final AlertException ex) {
+                if (!running.get()) {
                     break;
                 }
-            }
-            catch (final Throwable ex)
-            {
+            } catch (final Throwable ex) {
                 exceptionHandler.handleEventException(ex, nextSequence, event);
                 processedSequence = true;
             }
@@ -125,31 +111,21 @@ public final class WorkProcessor<T>
         running.set(false);
     }
 
-    private void notifyStart()
-    {
-        if (workHandler instanceof LifecycleAware)
-        {
-            try
-            {
-                ((LifecycleAware)workHandler).onStart();
-            }
-            catch (final Throwable ex)
-            {
+    private void notifyStart() {
+        if (workHandler instanceof LifecycleAware) {
+            try {
+                ((LifecycleAware) workHandler).onStart();
+            } catch (final Throwable ex) {
                 exceptionHandler.handleOnStartException(ex);
             }
         }
     }
 
-    private void notifyShutdown()
-    {
-        if (workHandler instanceof LifecycleAware)
-        {
-            try
-            {
-                ((LifecycleAware)workHandler).onShutdown();
-            }
-            catch (final Throwable ex)
-            {
+    private void notifyShutdown() {
+        if (workHandler instanceof LifecycleAware) {
+            try {
+                ((LifecycleAware) workHandler).onShutdown();
+            } catch (final Throwable ex) {
                 exceptionHandler.handleOnShutdownException(ex);
             }
         }

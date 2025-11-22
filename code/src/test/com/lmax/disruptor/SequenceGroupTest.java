@@ -20,18 +20,15 @@ import org.junit.Test;
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertTrue;
 
-public final class SequenceGroupTest
-{
+public final class SequenceGroupTest {
     @Test
-    public void shouldReturnMaxSequenceWhenEmptyGroup()
-    {
+    public void shouldReturnMaxSequenceWhenEmptyGroup() {
         final SequenceGroup sequenceGroup = new SequenceGroup();
         assertEquals(Long.MAX_VALUE, sequenceGroup.get());
     }
 
     @Test
-    public void shouldAddOneSequenceToGroup()
-    {
+    public void shouldAddOneSequenceToGroup() {
         final Sequence sequence = new Sequence(7L);
         final SequenceGroup sequenceGroup = new SequenceGroup();
 
@@ -41,8 +38,7 @@ public final class SequenceGroupTest
     }
 
     @Test
-    public void shouldReportTheMinimumSequenceForGroupOfTwo()
-    {
+    public void shouldReportTheMinimumSequenceForGroupOfTwo() {
         final Sequence sequenceThree = new Sequence(3L);
         final Sequence sequenceSeven = new Sequence(7L);
         final SequenceGroup sequenceGroup = new SequenceGroup();
@@ -54,8 +50,7 @@ public final class SequenceGroupTest
     }
 
     @Test
-    public void shouldReportSizeOfGroup()
-    {
+    public void shouldReportSizeOfGroup() {
         final SequenceGroup sequenceGroup = new SequenceGroup();
         sequenceGroup.add(new Sequence());
         sequenceGroup.add(new Sequence());
@@ -65,8 +60,7 @@ public final class SequenceGroupTest
     }
 
     @Test
-    public void shouldRemoveSequenceFromGroup()
-    {
+    public void shouldRemoveSequenceFromGroup() {
         final Sequence sequenceThree = new Sequence(3L);
         final Sequence sequenceSeven = new Sequence(7L);
         final SequenceGroup sequenceGroup = new SequenceGroup();
@@ -82,8 +76,7 @@ public final class SequenceGroupTest
     }
 
     @Test
-    public void shouldSetGroupSequenceToSameValue()
-    {
+    public void shouldSetGroupSequenceToSameValue() {
         final Sequence sequenceThree = new Sequence(3L);
         final Sequence sequenceSeven = new Sequence(7L);
         final SequenceGroup sequenceGroup = new SequenceGroup();

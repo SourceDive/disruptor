@@ -16,8 +16,8 @@
 package com.lmax.disruptor.dsl;
 
 import com.lmax.disruptor.*;
-import com.lmax.disruptor.support.TestEvent;
 import com.lmax.disruptor.dsl.stubs.*;
+import com.lmax.disruptor.support.TestEvent;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -29,13 +29,12 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static java.lang.Thread.yield;
-import static java.util.concurrent.TimeUnit.*;
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.Assert.*;
 
 @SuppressWarnings(value = {"ThrowableResultOfMethodCallIgnored", "unchecked"})
-public class DisruptorTest
-{
+public class DisruptorTest {
     private static final int TIMEOUT_IN_SECONDS = 2;
     private Disruptor<TestEvent> disruptor;
     private StubExecutor executor;
@@ -44,16 +43,13 @@ public class DisruptorTest
     private TestEvent lastPublishedEvent;
 
     @Before
-    public void setUp() throws Exception
-    {
+    public void setUp() throws Exception {
         createDisruptor();
     }
 
     @After
-    public void tearDown() throws Exception
-    {
-        for (DelayedEventHandler delayedEventHandler : delayedEventHandlers)
-        {
+    public void tearDown() throws Exception {
+        for (DelayedEventHandler delayedEventHandler : delayedEventHandlers) {
             delayedEventHandler.stopWaiting();
         }
 
@@ -63,14 +59,13 @@ public class DisruptorTest
 
     @Test
     public void shouldCreateEventProcessorGroupForFirstEventProcessors()
-        throws Exception
-    {
+            throws Exception {
         executor.ignoreExecutions();
         final EventHandler<TestEvent> eventHandler1 = new SleepingEventHandler();
         EventHandler<TestEvent> eventHandler2 = new SleepingEventHandler();
 
         final EventHandlerGroup<TestEvent> eventHandlerGroup =
-            disruptor.handleEventsWith(eventHandler1, eventHandler2);
+                disruptor.handleEventsWith(eventHandler1, eventHandler2);
         disruptor.start();
 
         assertNotNull(eventHandlerGroup);
@@ -78,8 +73,7 @@ public class DisruptorTest
     }
 
     @Test
-    public void shouldMakeEntriesAvailableToFirstHandlersImmediately() throws Exception
-    {
+    public void shouldMakeEntriesAvailableToFirstHandlersImmediately() throws Exception {
         CountDownLatch countDownLatch = new CountDownLatch(2);
         EventHandler<TestEvent> eventHandler = new EventHandlerStub(countDownLatch);
 
@@ -90,8 +84,7 @@ public class DisruptorTest
 
     @Test
     public void shouldWaitUntilAllFirstEventProcessorsProcessEventBeforeMakingItAvailableToDependentEventProcessors()
-        throws Exception
-    {
+            throws Exception {
         DelayedEventHandler eventHandler1 = createDelayedEventHandler();
 
         CountDownLatch countDownLatch = new CountDownLatch(2);
@@ -104,8 +97,7 @@ public class DisruptorTest
 
     @Test
     public void shouldAllowSpecifyingSpecificEventProcessorsToWaitFor()
-        throws Exception
-    {
+            throws Exception {
         DelayedEventHandler handler1 = createDelayedEventHandler();
         DelayedEventHandler handler2 = createDelayedEventHandler();
 
@@ -120,8 +112,7 @@ public class DisruptorTest
 
     @Test
     public void shouldWaitOnAllProducersJoinedByAnd()
-        throws Exception
-    {
+            throws Exception {
         DelayedEventHandler handler1 = createDelayedEventHandler();
         DelayedEventHandler handler2 = createDelayedEventHandler();
 
@@ -136,15 +127,13 @@ public class DisruptorTest
 
     @Test(expected = IllegalArgumentException.class)
     public void shouldThrowExceptionIfHandlerIsNotAlreadyConsuming()
-        throws Exception
-    {
+            throws Exception {
         disruptor.after(createDelayedEventHandler()).handleEventsWith(createDelayedEventHandler());
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void shouldThrowExceptionIfHandlerUsedWithAndIsNotAlreadyConsuming()
-        throws Exception
-    {
+            throws Exception {
         final DelayedEventHandler handler1 = createDelayedEventHandler();
         final DelayedEventHandler handler2 = createDelayedEventHandler();
         disruptor.handleEventsWith(handler1);
@@ -153,8 +142,7 @@ public class DisruptorTest
 
     @Test(expected = IllegalArgumentException.class)
     public void shouldTrackEventHandlersByIdentityNotEquality()
-        throws Exception
-    {
+            throws Exception {
         EvilEqualsEventHandler handler1 = new EvilEqualsEventHandler();
         EvilEqualsEventHandler handler2 = new EvilEqualsEventHandler();
 
@@ -166,8 +154,7 @@ public class DisruptorTest
 
     @Test
     public void shouldSupportSpecifyingADefaultExceptionHandlerForEventProcessors()
-        throws Exception
-    {
+            throws Exception {
         AtomicReference<Throwable> eventHandled = new AtomicReference<Throwable>();
         ExceptionHandler exceptionHandler = new StubExceptionHandler(eventHandled);
         RuntimeException testException = new RuntimeException();
@@ -184,16 +171,14 @@ public class DisruptorTest
 
     @Test
     public void shouldBlockProducerUntilAllEventProcessorsHaveAdvanced()
-        throws Exception
-    {
+            throws Exception {
         final DelayedEventHandler delayedEventHandler = createDelayedEventHandler();
         disruptor.handleEventsWith(delayedEventHandler);
 
         final RingBuffer<TestEvent> ringBuffer = disruptor.start();
 
         final StubPublisher stubPublisher = new StubPublisher(ringBuffer);
-        try
-        {
+        try {
             executor.execute(stubPublisher);
 
             assertProducerReaches(stubPublisher, 4, true);
@@ -205,17 +190,14 @@ public class DisruptorTest
             delayedEventHandler.processEvent();
 
             assertProducerReaches(stubPublisher, 5, false);
-        }
-        finally
-        {
+        } finally {
             stubPublisher.halt();
         }
     }
 
     @Test
     public void shouldBeAbleToOverrideTheExceptionHandlerForAEventProcessor()
-        throws Exception
-    {
+            throws Exception {
         final RuntimeException testException = new RuntimeException();
         final ExceptionThrowingEventHandler eventHandler = new ExceptionThrowingEventHandler(testException);
         disruptor.handleEventsWith(eventHandler);
@@ -231,8 +213,7 @@ public class DisruptorTest
 
     @Test(expected = IllegalStateException.class)
     public void shouldThrowExceptionWhenAddingEventProcessorsAfterTheProducerBarrierHasBeenCreated()
-        throws Exception
-    {
+            throws Exception {
         executor.ignoreExecutions();
         disruptor.handleEventsWith(new SleepingEventHandler());
         disruptor.start();
@@ -241,8 +222,7 @@ public class DisruptorTest
 
     @Test(expected = IllegalStateException.class)
     public void shouldThrowExceptionIfStartIsCalledTwice()
-        throws Exception
-    {
+            throws Exception {
         executor.ignoreExecutions();
         disruptor.handleEventsWith(new SleepingEventHandler());
         disruptor.start();
@@ -251,8 +231,7 @@ public class DisruptorTest
 
     @Test
     public void shouldSupportCustomProcessorsAsDependencies()
-        throws Exception
-    {
+            throws Exception {
         RingBuffer<TestEvent> ringBuffer = disruptor.getRingBuffer();
 
         final DelayedEventHandler delayedEventHandler = createDelayedEventHandler();
@@ -261,7 +240,7 @@ public class DisruptorTest
         EventHandler<TestEvent> handlerWithBarrier = new EventHandlerStub(countDownLatch);
 
         final BatchEventProcessor<TestEvent> processor =
-            new BatchEventProcessor<TestEvent>(ringBuffer, ringBuffer.newBarrier(), delayedEventHandler);
+                new BatchEventProcessor<TestEvent>(ringBuffer, ringBuffer.newBarrier(), delayedEventHandler);
         disruptor.handleEventsWith(processor);
         disruptor.after(processor).handleEventsWith(handlerWithBarrier);
 
@@ -270,8 +249,7 @@ public class DisruptorTest
 
     @Test
     public void shouldSupportHandlersAsDependenciesToCustomProcessors()
-        throws Exception
-    {
+            throws Exception {
         final DelayedEventHandler delayedEventHandler = createDelayedEventHandler();
         disruptor.handleEventsWith(delayedEventHandler);
 
@@ -282,7 +260,7 @@ public class DisruptorTest
 
         final SequenceBarrier sequenceBarrier = disruptor.after(delayedEventHandler).asSequenceBarrier();
         final BatchEventProcessor<TestEvent> processor =
-            new BatchEventProcessor<TestEvent>(ringBuffer, sequenceBarrier, handlerWithBarrier);
+                new BatchEventProcessor<TestEvent>(ringBuffer, sequenceBarrier, handlerWithBarrier);
         disruptor.handleEventsWith(processor);
 
         ensureTwoEventsProcessedAccordingToDependencies(countDownLatch, delayedEventHandler);
@@ -290,8 +268,7 @@ public class DisruptorTest
 
     @Test
     public void shouldSupportCustomProcessorsAndHandlersAsDependencies()
-        throws Exception
-    {
+            throws Exception {
         final DelayedEventHandler delayedEventHandler1 = createDelayedEventHandler();
         final DelayedEventHandler delayedEventHandler2 = createDelayedEventHandler();
         disruptor.handleEventsWith(delayedEventHandler1);
@@ -303,7 +280,7 @@ public class DisruptorTest
 
         final SequenceBarrier sequenceBarrier = disruptor.after(delayedEventHandler1).asSequenceBarrier();
         final BatchEventProcessor<TestEvent> processor =
-            new BatchEventProcessor<TestEvent>(ringBuffer, sequenceBarrier, delayedEventHandler2);
+                new BatchEventProcessor<TestEvent>(ringBuffer, sequenceBarrier, delayedEventHandler2);
 
         disruptor.after(delayedEventHandler1).and(processor).handleEventsWith(handlerWithBarrier);
 
@@ -312,13 +289,11 @@ public class DisruptorTest
 
     private void ensureTwoEventsProcessedAccordingToDependencies(final CountDownLatch countDownLatch,
                                                                  final DelayedEventHandler... dependencies)
-        throws InterruptedException
-    {
+            throws InterruptedException {
         publishEvent();
         publishEvent();
 
-        for (DelayedEventHandler dependency : dependencies)
-        {
+        for (DelayedEventHandler dependency : dependencies) {
             assertThatCountDownLatchEquals(countDownLatch, 2L);
             dependency.processEvent();
             dependency.processEvent();
@@ -329,51 +304,40 @@ public class DisruptorTest
 
     private void assertProducerReaches(final StubPublisher stubPublisher,
                                        final int expectedPublicationCount,
-                                       boolean strict)
-    {
+                                       boolean strict) {
         long loopStart = System.currentTimeMillis();
-        while (stubPublisher.getPublicationCount() < expectedPublicationCount && System.currentTimeMillis() - loopStart < 5000)
-        {
+        while (stubPublisher.getPublicationCount() < expectedPublicationCount && System.currentTimeMillis() - loopStart < 5000) {
             yield();
         }
 
-        if (strict)
-        {
+        if (strict) {
             assertThat(Integer.valueOf(stubPublisher.getPublicationCount()), equalTo(Integer.valueOf(expectedPublicationCount)));
-        }
-        else
-        {
+        } else {
             final int actualPublicationCount = stubPublisher.getPublicationCount();
             assertTrue("Producer reached unexpected count. Expected at least " + expectedPublicationCount +
-                       " but only reached " + actualPublicationCount, actualPublicationCount >= expectedPublicationCount);
+                    " but only reached " + actualPublicationCount, actualPublicationCount >= expectedPublicationCount);
         }
     }
 
-    private void createDisruptor()
-    {
+    private void createDisruptor() {
         executor = new StubExecutor();
         createDisruptor(executor);
     }
 
-    private void createDisruptor(final Executor executor)
-    {
+    private void createDisruptor(final Executor executor) {
         disruptor = new Disruptor<TestEvent>(TestEvent.EVENT_FACTORY, executor,
-                                             new SingleThreadedClaimStrategy(4),
-                                             new BlockingWaitStrategy());
+                new SingleThreadedClaimStrategy(4),
+                new BlockingWaitStrategy());
     }
 
-    private TestEvent publishEvent()
-    {
-        if (ringBuffer == null)
-        {
+    private TestEvent publishEvent() {
+        if (ringBuffer == null) {
             ringBuffer = disruptor.start();
         }
 
-        disruptor.publishEvent(new EventTranslator<TestEvent>()
-        {
+        disruptor.publishEvent(new EventTranslator<TestEvent>() {
             @Override
-            public TestEvent translateTo(final TestEvent event, final long sequence)
-            {
+            public TestEvent translateTo(final TestEvent event, final long sequence) {
                 lastPublishedEvent = event;
                 return event;
             }
@@ -382,32 +346,27 @@ public class DisruptorTest
         return lastPublishedEvent;
     }
 
-    private Throwable waitFor(final AtomicReference<Throwable> reference)
-    {
-        while (reference.get() == null)
-        {
+    private Throwable waitFor(final AtomicReference<Throwable> reference) {
+        while (reference.get() == null) {
             yield();
         }
 
         return reference.get();
     }
 
-    private DelayedEventHandler createDelayedEventHandler()
-    {
+    private DelayedEventHandler createDelayedEventHandler() {
         final DelayedEventHandler delayedEventHandler = new DelayedEventHandler();
         delayedEventHandlers.add(delayedEventHandler);
         return delayedEventHandler;
     }
 
     private void assertThatCountDownLatchEquals(final CountDownLatch countDownLatch,
-                                                final long expectedCountDownValue)
-    {
+                                                final long expectedCountDownValue) {
         assertThat(Long.valueOf(countDownLatch.getCount()), equalTo(Long.valueOf(expectedCountDownValue)));
     }
 
     private void assertThatCountDownLatchIsZero(final CountDownLatch countDownLatch)
-        throws InterruptedException
-    {
+            throws InterruptedException {
         assertTrue("Batch handler did not receive entries.", countDownLatch.await(TIMEOUT_IN_SECONDS, SECONDS));
     }
 }

@@ -20,18 +20,15 @@ import com.lmax.disruptor.support.TestEvent;
 
 import java.util.concurrent.CountDownLatch;
 
-public class EventHandlerStub implements EventHandler<TestEvent>
-{
+public class EventHandlerStub implements EventHandler<TestEvent> {
     private final CountDownLatch countDownLatch;
 
-    public EventHandlerStub(final CountDownLatch countDownLatch)
-    {
+    public EventHandlerStub(final CountDownLatch countDownLatch) {
         this.countDownLatch = countDownLatch;
     }
 
     @Override
-    public void onEvent(final TestEvent entry, final long sequence, final boolean endOfBatch) throws Exception
-    {
+    public void onEvent(final TestEvent entry, final long sequence, final boolean endOfBatch) throws Exception {
         countDownLatch.countDown();
     }
 }

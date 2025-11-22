@@ -20,37 +20,36 @@ import java.util.concurrent.TimeUnit;
 /**
  * Strategy employed for making {@link EventProcessor}s wait on a cursor {@link Sequence}.
  */
-public interface WaitStrategy
-{
+public interface WaitStrategy {
     /**
      * Wait for the given sequence to be available
      *
-     * @param sequence to be waited on.
-     * @param cursor on which to wait.
+     * @param sequence   to be waited on.
+     * @param cursor     on which to wait.
      * @param dependents further back the chain that must advance first
-     * @param barrier the processor is waiting on.
+     * @param barrier    the processor is waiting on.
      * @return the sequence that is available which may be greater than the requested sequence.
-     * @throws AlertException if the status of the Disruptor has changed.
+     * @throws AlertException       if the status of the Disruptor has changed.
      * @throws InterruptedException if the thread is interrupted.
      */
     long waitFor(long sequence, Sequence cursor, Sequence[] dependents, SequenceBarrier barrier)
-        throws AlertException, InterruptedException;
+            throws AlertException, InterruptedException;
 
     /**
      * Wait for the given sequence to be available with a timeout specified.
      *
-     * @param sequence to be waited on.
-     * @param cursor on which to wait.
+     * @param sequence   to be waited on.
+     * @param cursor     on which to wait.
      * @param dependents further back the chain that must advance first
-     * @param barrier the processor is waiting on.
-     * @param timeout value to abort after.
+     * @param barrier    the processor is waiting on.
+     * @param timeout    value to abort after.
      * @param sourceUnit of the timeout value.
      * @return the sequence that is available which may be greater than the requested sequence.
-     * @throws AlertException if the status of the Disruptor has changed.
+     * @throws AlertException       if the status of the Disruptor has changed.
      * @throws InterruptedException if the thread is interrupted.
      */
     long waitFor(long sequence, Sequence cursor, Sequence[] dependents, SequenceBarrier barrier, long timeout, TimeUnit sourceUnit)
-        throws AlertException, InterruptedException;
+            throws AlertException, InterruptedException;
 
     /**
      * Signal those {@link EventProcessor}s waiting that the cursor has advanced.

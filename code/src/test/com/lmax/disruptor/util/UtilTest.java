@@ -25,29 +25,25 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(JMock.class)
-public final class UtilTest
-{
+public final class UtilTest {
     private final Mockery context = new Mockery();
 
     @Test
-    public void shouldReturnNextPowerOfTwo()
-    {
+    public void shouldReturnNextPowerOfTwo() {
         int powerOfTwo = Util.ceilingNextPowerOfTwo(1000);
 
         Assert.assertEquals(1024, powerOfTwo);
     }
 
     @Test
-    public void shouldReturnExactPowerOfTwo()
-    {
+    public void shouldReturnExactPowerOfTwo() {
         int powerOfTwo = Util.ceilingNextPowerOfTwo(1024);
 
         Assert.assertEquals(1024, powerOfTwo);
     }
 
     @Test
-    public void shouldReturnMinimumSequence()
-    {
+    public void shouldReturnMinimumSequence() {
         final Sequence[] sequences = new Sequence[3];
 
         context.setImposteriser(ClassImposteriser.INSTANCE);
@@ -56,8 +52,7 @@ public final class UtilTest
         sequences[1] = context.mock(Sequence.class, "s1");
         sequences[2] = context.mock(Sequence.class, "s2");
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(sequences[0]).get();
                 will(returnValue(Long.valueOf(7L)));
@@ -74,8 +69,7 @@ public final class UtilTest
     }
 
     @Test
-    public void shouldReturnLongMaxWhenNoEventProcessors()
-    {
+    public void shouldReturnLongMaxWhenNoEventProcessors() {
         final Sequence[] sequences = new Sequence[0];
 
         Assert.assertEquals(Long.MAX_VALUE, Util.getMinimumSequence(sequences));

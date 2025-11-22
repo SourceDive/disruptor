@@ -18,17 +18,16 @@ package com.lmax.disruptor;
 /**
  * Callback handler for uncaught exceptions in the event processing cycle of the {@link BatchEventProcessor}
  */
-public interface ExceptionHandler
-{
+public interface ExceptionHandler {
     /**
      * Strategy for handling uncaught exceptions when processing an event.
-     *
+     * <p>
      * If the strategy wishes to suspend further processing by the {@link BatchEventProcessor}
      * then is should throw a {@link RuntimeException}.
      *
-     * @param ex the exception that propagated from the {@link EventHandler}.
+     * @param ex       the exception that propagated from the {@link EventHandler}.
      * @param sequence of the event which cause the exception.
-     * @param event being processed when the exception occurred.
+     * @param event    being processed when the exception occurred.
      */
     void handleEventException(Throwable ex, long sequence, Object event);
 

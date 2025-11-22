@@ -22,10 +22,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 @RunWith(JMock.class)
-public final class AggregateEventHandlerTest
-{
-    private Mockery context = new Mockery()
-    {
+public final class AggregateEventHandlerTest {
+    private Mockery context = new Mockery() {
         {
             setImposteriser(ClassImposteriser.INSTANCE);
         }
@@ -39,14 +37,12 @@ public final class AggregateEventHandlerTest
 
     @Test
     public void shouldCallOnEventInSequence()
-        throws Exception
-    {
+            throws Exception {
         final int[] event = {7};
         final long sequence = 3L;
         final boolean endOfBatch = true;
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(eh1).onEvent(event, sequence, endOfBatch);
                 inSequence(callSequence);
@@ -66,10 +62,8 @@ public final class AggregateEventHandlerTest
 
     @Test
     public void shouldCallOnStartInSequence()
-        throws Exception
-    {
-        context.checking(new Expectations()
-        {
+            throws Exception {
+        context.checking(new Expectations() {
             {
                 oneOf(eh1).onStart();
                 inSequence(callSequence);
@@ -89,10 +83,8 @@ public final class AggregateEventHandlerTest
 
     @Test
     public void shouldCallOnShutdownInSequence()
-        throws Exception
-    {
-        context.checking(new Expectations()
-        {
+            throws Exception {
+        context.checking(new Expectations() {
             {
                 oneOf(eh1).onShutdown();
                 inSequence(callSequence);
@@ -111,8 +103,7 @@ public final class AggregateEventHandlerTest
     }
 
     @Test
-    public void shouldHandleEmptyListOfEventHandlers() throws Exception
-    {
+    public void shouldHandleEmptyListOfEventHandlers() throws Exception {
         final AggregateEventHandler<int[]> aggregateEventHandler = new AggregateEventHandler<int[]>();
 
         aggregateEventHandler.onEvent(new int[]{7}, 0L, true);
@@ -121,21 +112,17 @@ public final class AggregateEventHandlerTest
     }
 
     public static class LifecycleAwareEventHandler<T>
-        implements EventHandler<T>, LifecycleAware
-    {
+            implements EventHandler<T>, LifecycleAware {
         @Override
-        public void onEvent(final T event, final long sequence, final boolean endOfBatch) throws Exception
-        {
+        public void onEvent(final T event, final long sequence, final boolean endOfBatch) throws Exception {
         }
 
         @Override
-        public void onStart()
-        {
+        public void onStart() {
         }
 
         @Override
-        public void onShutdown()
-        {
+        public void onShutdown() {
         }
     }
 }

@@ -32,32 +32,30 @@ import static com.lmax.disruptor.support.Actions.countDown;
 import static org.junit.Assert.assertEquals;
 
 @RunWith(JMock.class)
-public final class BatchEventProcessorTest
-{
+public final class BatchEventProcessorTest {
     private final Mockery context = new Mockery();
     private final Sequence lifecycleSequence = context.sequence("lifecycleSequence");
     private final CountDownLatch latch = new CountDownLatch(1);
 
     private final RingBuffer<StubEvent> ringBuffer = new RingBuffer<StubEvent>(StubEvent.EVENT_FACTORY, 16);
     private final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
-    @SuppressWarnings("unchecked") private final EventHandler<StubEvent> eventHandler = context.mock(EventHandler.class);
+    @SuppressWarnings("unchecked")
+    private final EventHandler<StubEvent> eventHandler = context.mock(EventHandler.class);
     private final BatchEventProcessor<StubEvent> batchEventProcessor = new BatchEventProcessor<StubEvent>(ringBuffer, sequenceBarrier, eventHandler);
+
     {
         ringBuffer.setGatingSequences(batchEventProcessor.getSequence());
     }
 
     @Test(expected = NullPointerException.class)
-    public void shouldThrowExceptionOnSettingNullExceptionHandler()
-    {
+    public void shouldThrowExceptionOnSettingNullExceptionHandler() {
         batchEventProcessor.setExceptionHandler(null);
     }
 
     @Test
     public void shouldCallMethodsInLifecycleOrder()
-        throws Exception
-    {
-        context.checking(new Expectations()
-        {
+            throws Exception {
+        context.checking(new Expectations() {
             {
                 oneOf(eventHandler).onEvent(ringBuffer.get(0L), 0L, true);
                 inSequence(lifecycleSequence);
@@ -81,10 +79,8 @@ public final class BatchEventProcessorTest
 
     @Test
     public void shouldCallMethodsInLifecycleOrderForBatch()
-        throws Exception
-    {
-        context.checking(new Expectations()
-        {
+            throws Exception {
+        context.checking(new Expectations() {
             {
                 oneOf(eventHandler).onEvent(ringBuffer.get(0L), 0L, false);
                 inSequence(lifecycleSequence);
@@ -112,28 +108,23 @@ public final class BatchEventProcessorTest
 
     @Test
     public void shouldCallExceptionHandlerOnUncaughtException()
-        throws Exception
-    {
+            throws Exception {
         final Exception ex = new Exception();
         final ExceptionHandler exceptionHandler = context.mock(ExceptionHandler.class);
         batchEventProcessor.setExceptionHandler(exceptionHandler);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(eventHandler).onEvent(ringBuffer.get(0), 0L, true);
                 inSequence(lifecycleSequence);
-                will(new Action()
-                {
+                will(new Action() {
                     @Override
-                    public Object invoke(final Invocation invocation) throws Throwable
-                    {
+                    public Object invoke(final Invocation invocation) throws Throwable {
                         throw ex;
                     }
 
                     @Override
-                    public void describeTo(final Description description)
-                    {
+                    public void describeTo(final Description description) {
                         description.appendText("Throws exception");
                     }
                 });

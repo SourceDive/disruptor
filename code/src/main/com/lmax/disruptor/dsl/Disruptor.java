@@ -36,8 +36,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * @param <T> the type of event used.
  */
-public class Disruptor<T>
-{
+public class Disruptor<T> {
     private final RingBuffer<T> ringBuffer;
     private final Executor executor;
     private final EventProcessorRepository<T> eventProcessorRepository = new EventProcessorRepository<T>();
@@ -52,28 +51,25 @@ public class Disruptor<T>
      * @param ringBufferSize the size of the ring buffer.
      * @param executor       an {@link Executor} to execute event processors.
      */
-    public Disruptor(final EventFactory<T> eventFactory, final int ringBufferSize, final Executor executor)
-    {
+    public Disruptor(final EventFactory<T> eventFactory, final int ringBufferSize, final Executor executor) {
         this(new RingBuffer<T>(eventFactory, ringBufferSize), executor);
     }
 
     /**
      * Create a new Disruptor.
      *
-     * @param eventFactory   the factory to create events in the ring buffer.
-     * @param executor       an {@link Executor} to execute event processors.
-     * @param claimStrategy  the claim strategy to use for the ring buffer.
-     * @param waitStrategy   the wait strategy to use for the ring buffer.
+     * @param eventFactory  the factory to create events in the ring buffer.
+     * @param executor      an {@link Executor} to execute event processors.
+     * @param claimStrategy the claim strategy to use for the ring buffer.
+     * @param waitStrategy  the wait strategy to use for the ring buffer.
      */
     public Disruptor(final EventFactory<T> eventFactory, final Executor executor,
                      final ClaimStrategy claimStrategy,
-                     final WaitStrategy waitStrategy)
-    {
+                     final WaitStrategy waitStrategy) {
         this(new RingBuffer<T>(eventFactory, claimStrategy, waitStrategy), executor);
     }
 
-    private Disruptor(final RingBuffer<T> ringBuffer, final Executor executor)
-    {
+    private Disruptor(final RingBuffer<T> ringBuffer, final Executor executor) {
         this.ringBuffer = ringBuffer;
         this.executor = executor;
         eventPublisher = new EventPublisher<T>(ringBuffer);
@@ -92,8 +88,7 @@ public class Disruptor<T>
      * @return a {@link EventHandlerGroup} that can be used to chain dependencies.
      */
     @SuppressWarnings("varargs")
-    public EventHandlerGroup<T> handleEventsWith(final EventHandler<T>... handlers)
-    {
+    public EventHandlerGroup<T> handleEventsWith(final EventHandler<T>... handlers) {
         return createEventProcessors(new EventProcessor[0], handlers);
     }
 
@@ -104,10 +99,8 @@ public class Disruptor<T>
      * @param processors the event processors that will process events.
      * @return a {@link EventHandlerGroup} that can be used to chain dependencies.
      */
-    public EventHandlerGroup<T> handleEventsWith(final EventProcessor... processors)
-    {
-        for (EventProcessor processor : processors)
-        {
+    public EventHandlerGroup<T> handleEventsWith(final EventProcessor... processors) {
+        for (EventProcessor processor : processors) {
             eventProcessorRepository.add(processor);
         }
         return new EventHandlerGroup<T>(this, eventProcessorRepository, processors);
@@ -119,8 +112,7 @@ public class Disruptor<T>
      *
      * @param exceptionHandler the exception handler to use for any future {@link EventProcessor}.
      */
-    public void handleExceptionsWith(final ExceptionHandler exceptionHandler)
-    {
+    public void handleExceptionsWith(final ExceptionHandler exceptionHandler) {
         this.exceptionHandler = exceptionHandler;
     }
 
@@ -131,8 +123,7 @@ public class Disruptor<T>
      * @param eventHandler the event handler to set a different exception handler for.
      * @return an ExceptionHandlerSetting dsl object - intended to be used by chaining the with method call.
      */
-    public ExceptionHandlerSetting handleExceptionsFor(final EventHandler<T> eventHandler)
-    {
+    public ExceptionHandlerSetting handleExceptionsFor(final EventHandler<T> eventHandler) {
         return new ExceptionHandlerSetting<T>(eventHandler, eventProcessorRepository);
     }
 
@@ -147,11 +138,9 @@ public class Disruptor<T>
      * @return an {@link EventHandlerGroup} that can be used to setup a dependency barrier over the specified event handlers.
      */
     @SuppressWarnings("varargs")
-    public EventHandlerGroup<T> after(final EventHandler<T>... handlers)
-    {
+    public EventHandlerGroup<T> after(final EventHandler<T>... handlers) {
         EventProcessor[] selectedEventProcessors = new EventProcessor[handlers.length];
-        for (int i = 0, handlersLength = handlers.length; i < handlersLength; i++)
-        {
+        for (int i = 0, handlersLength = handlers.length; i < handlersLength; i++) {
             selectedEventProcessors[i] = eventProcessorRepository.getEventProcessorFor(handlers[i]);
         }
 
@@ -166,10 +155,8 @@ public class Disruptor<T>
      * @return an {@link EventHandlerGroup} that can be used to setup a {@link SequenceBarrier} over hte specified event processors.
      * @see #after(com.lmax.disruptor.EventHandler[])
      */
-    public EventHandlerGroup<T> after(final EventProcessor... processors)
-    {
-        for (EventProcessor processor : processors)
-        {
+    public EventHandlerGroup<T> after(final EventProcessor... processors) {
+        for (EventProcessor processor : processors) {
             eventProcessorRepository.add(processor);
         }
 
@@ -181,8 +168,7 @@ public class Disruptor<T>
      *
      * @param eventTranslator the translator that will load data into the event.
      */
-    public void publishEvent(final EventTranslator<T> eventTranslator)
-    {
+    public void publishEvent(final EventTranslator<T> eventTranslator) {
         eventPublisher.publishEvent(eventTranslator);
     }
 
@@ -194,14 +180,12 @@ public class Disruptor<T>
      *
      * @return the configured ring buffer.
      */
-    public RingBuffer<T> start()
-    {
+    public RingBuffer<T> start() {
         EventProcessor[] gatingProcessors = eventProcessorRepository.getLastEventProcessorsInChain();
         ringBuffer.setGatingSequences(Util.getSequencesFor(gatingProcessors));
 
         checkOnlyStartedOnce();
-        for (EventProcessorInfo<T> eventProcessorInfo : eventProcessorRepository)
-        {
+        for (EventProcessorInfo<T> eventProcessorInfo : eventProcessorRepository) {
             executor.execute(eventProcessorInfo.getEventProcessor());
         }
 
@@ -211,10 +195,8 @@ public class Disruptor<T>
     /**
      * Calls {@link com.lmax.disruptor.EventProcessor#halt()} on all of the event processors created via this disruptor.
      */
-    public void halt()
-    {
-        for (EventProcessorInfo eventprocessorInfo : eventProcessorRepository)
-        {
+    public void halt() {
+        for (EventProcessorInfo eventprocessorInfo : eventProcessorRepository) {
             eventprocessorInfo.getEventProcessor().halt();
         }
     }
@@ -227,10 +209,8 @@ public class Disruptor<T>
      * <p>This method will not shutdown the executor, nor will it await the final termination of the
      * processor threads.</p>
      */
-    public void shutdown()
-    {
-        while (hasBacklog())
-        {
+    public void shutdown() {
+        while (hasBacklog()) {
             // Busy spin
         }
         halt();
@@ -242,8 +222,7 @@ public class Disruptor<T>
      *
      * @return the ring buffer used by this Disruptor.
      */
-    public RingBuffer<T> getRingBuffer()
-    {
+    public RingBuffer<T> getRingBuffer() {
         return ringBuffer;
     }
 
@@ -254,18 +233,14 @@ public class Disruptor<T>
      * @param handler the handler to get the barrier for.
      * @return the SequenceBarrier used by <i>handler</i>.
      */
-    public SequenceBarrier getBarrierFor(final EventHandler<T> handler)
-    {
+    public SequenceBarrier getBarrierFor(final EventHandler<T> handler) {
         return eventProcessorRepository.getBarrierFor(handler);
     }
 
-    private boolean hasBacklog()
-    {
+    private boolean hasBacklog() {
         final long cursor = ringBuffer.getCursor();
-        for (EventProcessor consumer : eventProcessorRepository.getLastEventProcessorsInChain())
-        {
-            if (cursor != consumer.getSequence().get())
-            {
+        for (EventProcessor consumer : eventProcessorRepository.getLastEventProcessorsInChain()) {
+            if (cursor != consumer.getSequence().get()) {
                 return true;
             }
         }
@@ -274,21 +249,18 @@ public class Disruptor<T>
 
     @SuppressWarnings(value = "unchecked")
     EventHandlerGroup<T> createEventProcessors(final EventProcessor[] barrierEventProcessors,
-                                               final EventHandler<T>[] eventHandlers)
-    {
+                                               final EventHandler<T>[] eventHandlers) {
         checkNotStarted();
 
         final EventProcessor[] createdEventProcessors = new EventProcessor[eventHandlers.length];
         final SequenceBarrier barrier = ringBuffer.newBarrier(Util.getSequencesFor(barrierEventProcessors));
 
-        for (int i = 0, eventHandlersLength = eventHandlers.length; i < eventHandlersLength; i++)
-        {
+        for (int i = 0, eventHandlersLength = eventHandlers.length; i < eventHandlersLength; i++) {
             final EventHandler<T> eventHandler = eventHandlers[i];
 
             final BatchEventProcessor<T> batchEventProcessor = new BatchEventProcessor<T>(ringBuffer, barrier, eventHandler);
 
-            if (exceptionHandler != null)
-            {
+            if (exceptionHandler != null) {
                 batchEventProcessor.setExceptionHandler(exceptionHandler);
             }
 
@@ -296,26 +268,21 @@ public class Disruptor<T>
             createdEventProcessors[i] = batchEventProcessor;
         }
 
-        if (createdEventProcessors.length > 0)
-        {
+        if (createdEventProcessors.length > 0) {
             eventProcessorRepository.unMarkEventProcessorsAsEndOfChain(barrierEventProcessors);
         }
 
         return new EventHandlerGroup<T>(this, eventProcessorRepository, createdEventProcessors);
     }
 
-    private void checkNotStarted()
-    {
-        if (started.get())
-        {
+    private void checkNotStarted() {
+        if (started.get()) {
             throw new IllegalStateException("All event handlers must be added before calling starts.");
         }
     }
 
-    private void checkOnlyStartedOnce()
-    {
-        if (!started.compareAndSet(false, true))
-        {
+    private void checkOnlyStartedOnce() {
+        if (!started.compareAndSet(false, true)) {
             throw new IllegalStateException("Disruptor.start() must only be called once.");
         }
     }

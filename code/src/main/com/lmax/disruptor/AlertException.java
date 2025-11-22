@@ -17,20 +17,20 @@ package com.lmax.disruptor;
 
 /**
  * Used to alert {@link EventProcessor}s waiting at a {@link SequenceBarrier} of status changes.
- * <P>
+ * <p>
  * It does not fill in a stack trace for performance reasons.
  */
 @SuppressWarnings("serial")
-public class AlertException extends Exception
-{
-    /** Pre-allocated exception to avoid garbage generation */
+public class AlertException extends Exception {
+    /**
+     * Pre-allocated exception to avoid garbage generation
+     */
     public static final AlertException INSTANCE = new AlertException();
 
     /**
      * Private constructor so only a single instance exists.
      */
-    private AlertException()
-    {
+    private AlertException() {
     }
 
     /**
@@ -39,8 +39,7 @@ public class AlertException extends Exception
      * @return this instance.
      */
     @Override
-    public Throwable fillInStackTrace()
-    {
+    public Throwable fillInStackTrace() {
         return this;
     }
 }

@@ -26,14 +26,12 @@ import com.lmax.disruptor.ExceptionHandler;
  *
  * @param <T> the type of event being handled.
  */
-public class ExceptionHandlerSetting<T>
-{
+public class ExceptionHandlerSetting<T> {
     private final EventHandler<T> eventHandler;
     private final EventProcessorRepository<T> eventProcessorRepository;
 
     ExceptionHandlerSetting(final EventHandler<T> eventHandler,
-                            final EventProcessorRepository<T> eventProcessorRepository)
-    {
+                            final EventProcessorRepository<T> eventProcessorRepository) {
         this.eventHandler = eventHandler;
         this.eventProcessorRepository = eventProcessorRepository;
     }
@@ -43,9 +41,8 @@ public class ExceptionHandlerSetting<T>
      *
      * @param exceptionHandler the exception handler to use.
      */
-    public void with(ExceptionHandler exceptionHandler)
-    {
-        ((BatchEventProcessor)eventProcessorRepository.getEventProcessorFor(eventHandler)).setExceptionHandler(exceptionHandler);
+    public void with(ExceptionHandler exceptionHandler) {
+        ((BatchEventProcessor) eventProcessorRepository.getEventProcessorFor(eventHandler)).setExceptionHandler(exceptionHandler);
         eventProcessorRepository.getBarrierFor(eventHandler).alert();
     }
 }

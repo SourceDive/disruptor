@@ -28,25 +28,21 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @RunWith(JMock.class)
-public final class FatalExceptionHandlerTest
-{
+public final class FatalExceptionHandlerTest {
     private final Mockery context = new Mockery();
 
-    public FatalExceptionHandlerTest()
-    {
+    public FatalExceptionHandlerTest() {
         context.setImposteriser(ClassImposteriser.INSTANCE);
     }
 
     @Test
-    public void shouldHandleFatalException()
-    {
+    public void shouldHandleFatalException() {
         final Exception causeException = new Exception();
         final TestEvent event = new TestEvent();
 
         final Logger logger = context.mock(Logger.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(logger).log(Level.SEVERE, "Exception processing: 0 " + event, causeException);
             }
@@ -54,12 +50,9 @@ public final class FatalExceptionHandlerTest
 
         ExceptionHandler exceptionHandler = new FatalExceptionHandler(logger);
 
-        try
-        {
+        try {
             exceptionHandler.handleEventException(causeException, 0L, event);
-        }
-        catch (RuntimeException ex)
-        {
+        } catch (RuntimeException ex) {
             Assert.assertEquals(causeException, ex.getCause());
         }
     }

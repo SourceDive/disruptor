@@ -15,32 +15,28 @@
  */
 package com.lmax.disruptor;
 
+import com.lmax.disruptor.support.LongEvent;
+import org.junit.Test;
+
 import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertThat;
 
-import org.junit.Test;
-
-import com.lmax.disruptor.support.LongEvent;
-
-public class EventPublisherTest implements EventTranslator<LongEvent>
-{
+public class EventPublisherTest implements EventTranslator<LongEvent> {
     @Test
-    public void shouldPublishEvent()
-    {
+    public void shouldPublishEvent() {
         RingBuffer<LongEvent> ringBuffer = new RingBuffer<LongEvent>(LongEvent.FACTORY, 32);
         ringBuffer.setGatingSequences(new NoOpEventProcessor(ringBuffer).getSequence());
         EventPublisher<LongEvent> eventPublisher = new EventPublisher<LongEvent>(ringBuffer);
 
         eventPublisher.publishEvent(this);
         eventPublisher.publishEvent(this);
-        
+
         assertThat(Long.valueOf(ringBuffer.get(0).get()), is(Long.valueOf(0 + 29L)));
         assertThat(Long.valueOf(ringBuffer.get(1).get()), is(Long.valueOf(1 + 29L)));
     }
-    
+
     @Override
-    public LongEvent translateTo(LongEvent event, long sequence)
-    {
+    public LongEvent translateTo(LongEvent event, long sequence) {
         event.set(sequence + 29);
         return event;
     }

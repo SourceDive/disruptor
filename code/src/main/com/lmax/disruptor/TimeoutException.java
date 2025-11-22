@@ -17,20 +17,20 @@ package com.lmax.disruptor;
 
 /**
  * Used to signal that an operation has timed out and been aborted.
- * <P>
+ * <p>
  * It does not fill in a stack trace for performance reasons.
  */
 @SuppressWarnings("serial")
-public class TimeoutException extends Exception
-{
-    /** Pre-allocated exception to avoid garbage generation */
+public class TimeoutException extends Exception {
+    /**
+     * Pre-allocated exception to avoid garbage generation
+     */
     public static final TimeoutException INSTANCE = new TimeoutException();
 
     /**
      * Private constructor so only a single instance exists.
      */
-    private TimeoutException()
-    {
+    private TimeoutException() {
     }
 
     /**
@@ -39,8 +39,7 @@ public class TimeoutException extends Exception
      * @return this instance.
      */
     @Override
-    public Throwable fillInStackTrace()
-    {
+    public Throwable fillInStackTrace() {
         return this;
     }
 }

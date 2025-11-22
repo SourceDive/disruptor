@@ -18,17 +18,16 @@ package com.lmax.disruptor;
 /**
  * Used to record the batch of sequences claimed via a {@link Sequencer}.
  */
-public final class BatchDescriptor
-{
+public final class BatchDescriptor {
     private final int size;
     private long end = Sequencer.INITIAL_CURSOR_VALUE;
 
     /**
      * Create a holder for tracking a batch of claimed sequences in a {@link Sequencer}
+     *
      * @param size of the batch to claim.
      */
-    BatchDescriptor(final int size)
-    {
+    BatchDescriptor(final int size) {
         this.size = size;
     }
 
@@ -37,8 +36,7 @@ public final class BatchDescriptor
      *
      * @return the end sequence in a batch
      */
-    public long getEnd()
-    {
+    public long getEnd() {
         return end;
     }
 
@@ -47,8 +45,7 @@ public final class BatchDescriptor
      *
      * @param end sequence in the batch.
      */
-    void setEnd(final long end)
-    {
+    void setEnd(final long end) {
         this.end = end;
     }
 
@@ -57,8 +54,7 @@ public final class BatchDescriptor
      *
      * @return the size of the batch.
      */
-    public int getSize()
-    {
+    public int getSize() {
         return size;
     }
 
@@ -67,8 +63,7 @@ public final class BatchDescriptor
      *
      * @return the starting sequence of a batch.
      */
-    public long getStart()
-    {
+    public long getStart() {
         return end - (size - 1L);
     }
 }

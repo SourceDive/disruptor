@@ -23,12 +23,11 @@ import static com.lmax.disruptor.util.Util.getMinimumSequence;
 
 /**
  * Optimised strategy can be used when there is a single publisher thread claiming sequences.
- *
+ * <p>
  * This strategy must <b>not</b> be used when multiple threads are used for publishing concurrently on the same {@link Sequencer}
  */
 public final class SingleThreadedClaimStrategy
-    implements ClaimStrategy
-{
+        implements ClaimStrategy {
     private final int bufferSize;
     private final PaddedLong minGatingSequence = new PaddedLong(Sequencer.INITIAL_CURSOR_VALUE);
     private final PaddedLong claimSequence = new PaddedLong(Sequencer.INITIAL_CURSOR_VALUE);
@@ -38,34 +37,28 @@ public final class SingleThreadedClaimStrategy
      *
      * @param bufferSize for the underlying data structure.
      */
-    public SingleThreadedClaimStrategy(final int bufferSize)
-    {
+    public SingleThreadedClaimStrategy(final int bufferSize) {
         this.bufferSize = bufferSize;
     }
 
     @Override
-    public int getBufferSize()
-    {
+    public int getBufferSize() {
         return bufferSize;
     }
 
     @Override
-    public long getSequence()
-    {
+    public long getSequence() {
         return claimSequence.get();
     }
 
     @Override
-    public boolean hasAvailableCapacity(final int availableCapacity, final Sequence[] dependentSequences)
-    {
+    public boolean hasAvailableCapacity(final int availableCapacity, final Sequence[] dependentSequences) {
         final long wrapPoint = (claimSequence.get() + availableCapacity) - bufferSize;
-        if (wrapPoint > minGatingSequence.get())
-        {
+        if (wrapPoint > minGatingSequence.get()) {
             long minSequence = getMinimumSequence(dependentSequences);
             minGatingSequence.set(minSequence);
 
-            if (wrapPoint > minSequence)
-            {
+            if (wrapPoint > minSequence) {
                 return false;
             }
         }
@@ -74,8 +67,7 @@ public final class SingleThreadedClaimStrategy
     }
 
     @Override
-    public long incrementAndGet(final Sequence[] dependentSequences)
-    {
+    public long incrementAndGet(final Sequence[] dependentSequences) {
         long nextSequence = claimSequence.get() + 1L;
         claimSequence.set(nextSequence);
         waitForFreeSlotAt(nextSequence, dependentSequences);
@@ -84,8 +76,7 @@ public final class SingleThreadedClaimStrategy
     }
 
     @Override
-    public long incrementAndGet(final int delta, final Sequence[] dependentSequences)
-    {
+    public long incrementAndGet(final int delta, final Sequence[] dependentSequences) {
         long nextSequence = claimSequence.get() + delta;
         claimSequence.set(nextSequence);
         waitForFreeSlotAt(nextSequence, dependentSequences);
@@ -94,26 +85,21 @@ public final class SingleThreadedClaimStrategy
     }
 
     @Override
-    public void setSequence(final long sequence, final Sequence[] dependentSequences)
-    {
+    public void setSequence(final long sequence, final Sequence[] dependentSequences) {
         claimSequence.set(sequence);
         waitForFreeSlotAt(sequence, dependentSequences);
     }
 
     @Override
-    public void serialisePublishing(final long sequence, final Sequence cursor, final int batchSize)
-    {
+    public void serialisePublishing(final long sequence, final Sequence cursor, final int batchSize) {
         cursor.set(sequence);
     }
 
-    private void waitForFreeSlotAt(final long sequence, final Sequence[] dependentSequences)
-    {
+    private void waitForFreeSlotAt(final long sequence, final Sequence[] dependentSequences) {
         final long wrapPoint = sequence - bufferSize;
-        if (wrapPoint > minGatingSequence.get())
-        {
+        if (wrapPoint > minGatingSequence.get()) {
             long minSequence;
-            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences)))
-            {
+            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences))) {
                 LockSupport.parkNanos(1L);
             }
 

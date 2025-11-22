@@ -27,25 +27,21 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @RunWith(JMock.class)
-public final class IgnoreExceptionHandlerTest
-{
+public final class IgnoreExceptionHandlerTest {
     private final Mockery context = new Mockery();
 
-    public IgnoreExceptionHandlerTest()
-    {
+    public IgnoreExceptionHandlerTest() {
         context.setImposteriser(ClassImposteriser.INSTANCE);
     }
 
     @Test
-    public void shouldHandleAndIgnoreException()
-    {
+    public void shouldHandleAndIgnoreException() {
         final Exception ex = new Exception();
         final TestEvent event = new TestEvent();
 
         final Logger logger = context.mock(Logger.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(logger).log(Level.INFO, "Exception processing: 0 " + event, ex);
             }

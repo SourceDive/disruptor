@@ -20,15 +20,13 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Version of AtomicLong with cache line padding to prevent false sharing.
  */
-public class PaddedAtomicLong extends AtomicLong
-{
+public class PaddedAtomicLong extends AtomicLong {
     public volatile long p1, p2, p3, p4, p5, p6 = 7L;
 
     /**
      * Default constructor
      */
-    public PaddedAtomicLong()
-    {
+    public PaddedAtomicLong() {
     }
 
     /**
@@ -36,13 +34,11 @@ public class PaddedAtomicLong extends AtomicLong
      *
      * @param initialValue for initialisation
      */
-    public PaddedAtomicLong(final long initialValue)
-    {
+    public PaddedAtomicLong(final long initialValue) {
         super(initialValue);
     }
 
-    public long sumPaddingToPreventOptimisation()
-    {
+    public long sumPaddingToPreventOptimisation() {
         return p1 + p2 + p3 + p4 + p5 + p6;
     }
 }

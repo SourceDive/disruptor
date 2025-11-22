@@ -20,68 +20,55 @@ import org.junit.Test;
 import java.math.BigDecimal;
 
 import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
-public final class HistogramTest
-{
-    public static final long[] INTERVALS = new long[]{ 1, 10, 100, 1000, Long.MAX_VALUE };
+public final class HistogramTest {
+    public static final long[] INTERVALS = new long[]{1, 10, 100, 1000, Long.MAX_VALUE};
     private Histogram histogram = new Histogram(INTERVALS);
 
     @Test
-    public void shouldSizeBasedOnBucketConfiguration()
-    {
+    public void shouldSizeBasedOnBucketConfiguration() {
         assertThat(Long.valueOf(histogram.getSize()), is(Long.valueOf(INTERVALS.length)));
     }
 
     @Test
-    public void shouldWalkIntervals()
-    {
-        for (int i = 0, size = histogram.getSize(); i < size; i++)
-        {
+    public void shouldWalkIntervals() {
+        for (int i = 0, size = histogram.getSize(); i < size; i++) {
             assertThat(Long.valueOf(histogram.getUpperBoundAt(i)), is(Long.valueOf(INTERVALS[i])));
         }
     }
 
     @Test
-    public void shouldConfirmIntervalsAreInitialised()
-    {
-        for (int i = 0, size = histogram.getSize(); i < size; i++)
-        {
+    public void shouldConfirmIntervalsAreInitialised() {
+        for (int i = 0, size = histogram.getSize(); i < size; i++) {
             assertThat(Long.valueOf(histogram.getCountAt(i)), is(Long.valueOf(0L)));
         }
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void shouldThrowExceptionWhenIntervalLessThanOrEqualToZero()
-    {
+    public void shouldThrowExceptionWhenIntervalLessThanOrEqualToZero() {
         new Histogram(new long[]{-1, 10, 20});
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void shouldThrowExceptionWhenIntervalDoNotIncrease()
-    {
+    public void shouldThrowExceptionWhenIntervalDoNotIncrease() {
         new Histogram(new long[]{1, 10, 10, 20});
     }
 
     @Test
-    public void shouldAddObservation()
-    {
+    public void shouldAddObservation() {
         assertTrue(histogram.addObservation(10L));
         assertThat(Long.valueOf(histogram.getCountAt(1)), is(Long.valueOf(1L)));
     }
 
     @Test
-    public void shouldNotAddObservation()
-    {
-        Histogram histogram = new Histogram(new long[]{ 10, 20, 30 });
+    public void shouldNotAddObservation() {
+        Histogram histogram = new Histogram(new long[]{10, 20, 30});
         assertFalse(histogram.addObservation(31));
     }
 
     @Test
-    public void shouldAddObservations()
-    {
+    public void shouldAddObservations() {
         addObservations(histogram, 10L, 30L, 50L);
 
         Histogram histogram2 = new Histogram(INTERVALS);
@@ -93,36 +80,31 @@ public final class HistogramTest
     }
 
     @Test(expected = IllegalArgumentException.class)
-    public void shouldThrowExceptionWhenIntervalsDoNotMatch()
-    {
-        Histogram histogram2 = new Histogram(new long[]{ 1L, 2L, 3L});
+    public void shouldThrowExceptionWhenIntervalsDoNotMatch() {
+        Histogram histogram2 = new Histogram(new long[]{1L, 2L, 3L});
         histogram.addObservations(histogram2);
     }
 
     @Test
-    public void shouldClearCounts()
-    {
+    public void shouldClearCounts() {
         addObservations(histogram, 1L, 7L, 10L, 3000L);
         histogram.clear();
 
-        for (int i = 0, size = histogram.getSize(); i < size; i++)
-        {
+        for (int i = 0, size = histogram.getSize(); i < size; i++) {
             assertThat(Long.valueOf(histogram.getCountAt(i)), is(Long.valueOf(0)));
         }
     }
 
     @Test
-    public void shouldCountTotalObservations()
-    {
+    public void shouldCountTotalObservations() {
         addObservations(histogram, 1L, 7L, 10L, 3000L);
 
         assertThat(Long.valueOf(histogram.getCount()), is(Long.valueOf(4L)));
     }
 
     @Test
-    public void shouldGetMeanObservation()
-    {
-        final long[] INTERVALS = new long[]{ 1, 10, 100, 1000, 10000 };
+    public void shouldGetMeanObservation() {
+        final long[] INTERVALS = new long[]{1, 10, 100, 1000, 10000};
         final Histogram histogram = new Histogram(INTERVALS);
 
         addObservations(histogram, 1L, 7L, 10L, 10L, 11L, 144L);
@@ -131,13 +113,11 @@ public final class HistogramTest
     }
 
     @Test
-    public void shouldCorrectMeanForSkewInTopAndBottomPopulatedIntervals()
-    {
-        final long[] INTERVALS = new long[]{ 100, 110, 120, 130, 140, 150, 1000, 10000 };
+    public void shouldCorrectMeanForSkewInTopAndBottomPopulatedIntervals() {
+        final long[] INTERVALS = new long[]{100, 110, 120, 130, 140, 150, 1000, 10000};
         final Histogram histogram = new Histogram(INTERVALS);
 
-        for (long i = 100; i < 152; i++)
-        {
+        for (long i = 100; i < 152; i++) {
             histogram.addObservation(i);
         }
 
@@ -145,29 +125,25 @@ public final class HistogramTest
     }
 
     @Test
-    public void shouldGetMaxObservation()
-    {
+    public void shouldGetMaxObservation() {
         addObservations(histogram, 1L, 7L, 10L, 10L, 11L, 144L);
 
         assertThat(Long.valueOf(histogram.getMax()), is(Long.valueOf(144L)));
     }
 
     @Test
-    public void shouldGetMinObservation()
-    {
+    public void shouldGetMinObservation() {
         addObservations(histogram, 1L, 7L, 10L, 10L, 11L, 144L);
 
         assertThat(Long.valueOf(histogram.getMin()), is(Long.valueOf(1L)));
     }
 
     @Test
-    public void shouldGetTwoNinesUpperBound()
-    {
-        final long[] INTERVALS = new long[]{ 1, 10, 100, 1000, 10000 };
+    public void shouldGetTwoNinesUpperBound() {
+        final long[] INTERVALS = new long[]{1, 10, 100, 1000, 10000};
         final Histogram histogram = new Histogram(INTERVALS);
 
-        for (long i = 1; i < 101; i++)
-        {
+        for (long i = 1; i < 101; i++) {
             histogram.addObservation(i);
         }
 
@@ -175,13 +151,11 @@ public final class HistogramTest
     }
 
     @Test
-    public void shouldGetFourNinesUpperBound()
-    {
-        final long[] INTERVALS = new long[]{ 1, 10, 100, 1000, 10000 };
+    public void shouldGetFourNinesUpperBound() {
+        final long[] INTERVALS = new long[]{1, 10, 100, 1000, 10000};
         final Histogram histogram = new Histogram(INTERVALS);
 
-        for (long i = 1; i < 102; i++)
-        {
+        for (long i = 1; i < 102; i++) {
             histogram.addObservation(i);
         }
 
@@ -189,18 +163,15 @@ public final class HistogramTest
     }
 
     @Test
-    public void shouldToString()
-    {
+    public void shouldToString() {
         addObservations(histogram, 1L, 7L, 10L, 300L);
 
         String expectedResults = "Histogram{min=1, max=300, mean=53.25, 99%=1000, 99.99%=1000, [1=1, 10=2, 100=0, 1000=1, 9223372036854775807=0]}";
         assertThat(histogram.toString(), is(expectedResults));
     }
 
-    private void addObservations(final Histogram histogram, final long... observations)
-    {
-        for (int i = 0, size = observations.length; i < size; i++)
-        {
+    private void addObservations(final Histogram histogram, final long... observations) {
+        for (int i = 0, size = observations.length; i < size; i++) {
             histogram.addObservation(observations[i]);
         }
     }

@@ -20,15 +20,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Convenience class for handling the batching semantics of consuming entries from a {@link RingBuffer}
  * and delegating the available events to a {@link EventHandler}.
- *
+ * <p>
  * If the {@link EventHandler} also implements {@link LifecycleAware} it will be notified just after the thread
  * is started and just before the thread is shutdown.
  *
  * @param <T> event implementation storing the data for sharing during exchange or parallel coordination of an event.
  */
 public final class BatchEventProcessor<T>
-    implements EventProcessor
-{
+        implements EventProcessor {
     private final AtomicBoolean running = new AtomicBoolean(false);
     private ExceptionHandler exceptionHandler = new FatalExceptionHandler();
     private final RingBuffer<T> ringBuffer;
@@ -40,33 +39,29 @@ public final class BatchEventProcessor<T>
      * Construct a {@link EventProcessor} that will automatically track the progress by updating its sequence when
      * the {@link EventHandler#onEvent(Object, long, boolean)} method returns.
      *
-     * @param ringBuffer to which events are published.
+     * @param ringBuffer      to which events are published.
      * @param sequenceBarrier on which it is waiting.
-     * @param eventHandler is the delegate to which events are dispatched.
+     * @param eventHandler    is the delegate to which events are dispatched.
      */
     public BatchEventProcessor(final RingBuffer<T> ringBuffer,
                                final SequenceBarrier sequenceBarrier,
-                               final EventHandler<T> eventHandler)
-    {
+                               final EventHandler<T> eventHandler) {
         this.ringBuffer = ringBuffer;
         this.sequenceBarrier = sequenceBarrier;
         this.eventHandler = eventHandler;
 
-        if (eventHandler instanceof SequenceReportingEventHandler)
-        {
-            ((SequenceReportingEventHandler)eventHandler).setSequenceCallback(sequence);
+        if (eventHandler instanceof SequenceReportingEventHandler) {
+            ((SequenceReportingEventHandler) eventHandler).setSequenceCallback(sequence);
         }
     }
 
     @Override
-    public Sequence getSequence()
-    {
+    public Sequence getSequence() {
         return sequence;
     }
 
     @Override
-    public void halt()
-    {
+    public void halt() {
         running.set(false);
         sequenceBarrier.alert();
     }
@@ -76,10 +71,8 @@ public final class BatchEventProcessor<T>
      *
      * @param exceptionHandler to replace the existing exceptionHandler.
      */
-    public void setExceptionHandler(final ExceptionHandler exceptionHandler)
-    {
-        if (null == exceptionHandler)
-        {
+    public void setExceptionHandler(final ExceptionHandler exceptionHandler) {
+        if (null == exceptionHandler) {
             throw new NullPointerException();
         }
 
@@ -90,10 +83,8 @@ public final class BatchEventProcessor<T>
      * It is ok to have another thread rerun this method after a halt().
      */
     @Override
-    public void run()
-    {
-        if (!running.compareAndSet(false, true))
-        {
+    public void run() {
+        if (!running.compareAndSet(false, true)) {
             throw new IllegalStateException("Thread is already running");
         }
         sequenceBarrier.clearAlert();
@@ -102,29 +93,21 @@ public final class BatchEventProcessor<T>
 
         T event = null;
         long nextSequence = sequence.get() + 1L;
-        while (true)
-        {
-            try
-            {
+        while (true) {
+            try {
                 final long availableSequence = sequenceBarrier.waitFor(nextSequence);
-                while (nextSequence <= availableSequence)
-                {
+                while (nextSequence <= availableSequence) {
                     event = ringBuffer.get(nextSequence);
                     eventHandler.onEvent(event, nextSequence, nextSequence == availableSequence);
                     nextSequence++;
                 }
 
                 sequence.set(nextSequence - 1L);
-            }
-            catch (final AlertException ex)
-            {
-               if (!running.get())
-               {
-                   break;
-               }
-            }
-            catch (final Throwable ex)
-            {
+            } catch (final AlertException ex) {
+                if (!running.get()) {
+                    break;
+                }
+            } catch (final Throwable ex) {
                 exceptionHandler.handleEventException(ex, nextSequence, event);
                 sequence.set(nextSequence);
                 nextSequence++;
@@ -136,31 +119,21 @@ public final class BatchEventProcessor<T>
         running.set(false);
     }
 
-    private void notifyStart()
-    {
-        if (eventHandler instanceof LifecycleAware)
-        {
-            try
-            {
-                ((LifecycleAware)eventHandler).onStart();
-            }
-            catch (final Throwable ex)
-            {
+    private void notifyStart() {
+        if (eventHandler instanceof LifecycleAware) {
+            try {
+                ((LifecycleAware) eventHandler).onStart();
+            } catch (final Throwable ex) {
                 exceptionHandler.handleOnStartException(ex);
             }
         }
     }
 
-    private void notifyShutdown()
-    {
-        if (eventHandler instanceof LifecycleAware)
-        {
-            try
-            {
-                ((LifecycleAware)eventHandler).onShutdown();
-            }
-            catch (final Throwable ex)
-            {
+    private void notifyShutdown() {
+        if (eventHandler instanceof LifecycleAware) {
+            try {
+                ((LifecycleAware) eventHandler).onShutdown();
+            } catch (final Throwable ex) {
                 exceptionHandler.handleOnShutdownException(ex);
             }
         }

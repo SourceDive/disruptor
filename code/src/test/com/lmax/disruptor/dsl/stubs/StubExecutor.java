@@ -24,18 +24,15 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class StubExecutor implements Executor
-{
+public class StubExecutor implements Executor {
     private final DaemonThreadFactory threadFactory = new DaemonThreadFactory();
     private final Collection<Thread> threads = new CopyOnWriteArrayList<Thread>();
     private final AtomicBoolean ignoreExecutions = new AtomicBoolean(false);
     private final AtomicInteger executionCount = new AtomicInteger(0);
 
-    public void execute(final Runnable command)
-    {
+    public void execute(final Runnable command) {
         executionCount.getAndIncrement();
-        if (!ignoreExecutions.get())
-        {
+        if (!ignoreExecutions.get()) {
             Thread t = threadFactory.newThread(command);
             t.setName(command.toString());
             threads.add(t);
@@ -43,18 +40,12 @@ public class StubExecutor implements Executor
         }
     }
 
-    public void joinAllThreads()
-    {
-        for (Thread thread : threads)
-        {
-            if (thread.isAlive())
-            {
-                try
-                {
+    public void joinAllThreads() {
+        for (Thread thread : threads) {
+            if (thread.isAlive()) {
+                try {
                     thread.join(5000);
-                }
-                catch (InterruptedException e)
-                {
+                } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
@@ -65,13 +56,11 @@ public class StubExecutor implements Executor
         threads.clear();
     }
 
-    public void ignoreExecutions()
-    {
+    public void ignoreExecutions() {
         ignoreExecutions.set(true);
     }
 
-    public int getExecutionCount()
-    {
+    public int getExecutionCount() {
         return executionCount.get();
     }
 }

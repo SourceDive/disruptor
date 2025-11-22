@@ -18,8 +18,7 @@ package com.lmax.disruptor;
 /**
  * Strategy contract for claiming the sequence of events in the {@link Sequencer} by event publishers.
  */
-public interface ClaimStrategy
-{
+public interface ClaimStrategy {
     /**
      * Get the size of the data structure used to buffer events.
      *
@@ -37,7 +36,7 @@ public interface ClaimStrategy
     /**
      * Is there available capacity in the buffer for the requested sequence.
      *
-     * @param availableCapacity remaining in the buffer.
+     * @param availableCapacity  remaining in the buffer.
      * @param dependentSequences to be checked for range.
      * @return true if the buffer has capacity for the requested sequence.
      */
@@ -56,7 +55,7 @@ public interface ClaimStrategy
      * Increment sequence by a delta and get the result.
      * The caller should be held up until the claimed sequence batch is available by tracking the dependentSequences.
      *
-     * @param delta to increment by.
+     * @param delta              to increment by.
      * @param dependentSequences to be checked for range.
      * @return the result after incrementing.
      */
@@ -67,15 +66,15 @@ public interface ClaimStrategy
      * The caller should be held up until the claimed sequence is available by tracking the dependentSequences.
      *
      * @param dependentSequences to be checked for range.
-     * @param sequence to be set as the current value.
+     * @param sequence           to be set as the current value.
      */
     void setSequence(final long sequence, final Sequence[] dependentSequences);
 
     /**
      * Serialise publishers in sequence and set cursor to latest available sequence.
      *
-     * @param sequence sequence to be applied
-     * @param cursor to serialise against.
+     * @param sequence  sequence to be applied
+     * @param cursor    to serialise against.
      * @param batchSize of the sequence.
      */
     void serialisePublishing(final long sequence, final Sequence cursor, final int batchSize);

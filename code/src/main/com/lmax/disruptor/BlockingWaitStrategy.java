@@ -24,43 +24,34 @@ import static com.lmax.disruptor.util.Util.getMinimumSequence;
 
 /**
  * Blocking strategy that uses a lock and condition variable for {@link EventProcessor}s waiting on a barrier.
- *
+ * <p>
  * This strategy can be used when throughput and low-latency are not as important as CPU resource.
  */
-public final class BlockingWaitStrategy implements WaitStrategy
-{
+public final class BlockingWaitStrategy implements WaitStrategy {
     private final Lock lock = new ReentrantLock();
     private final Condition processorNotifyCondition = lock.newCondition();
     private volatile int numWaiters = 0;
 
     @Override
     public long waitFor(final long sequence, final Sequence cursor, final Sequence[] dependents, final SequenceBarrier barrier)
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         long availableSequence;
-        if ((availableSequence = cursor.get()) < sequence)
-        {
+        if ((availableSequence = cursor.get()) < sequence) {
             lock.lock();
-            try
-            {
+            try {
                 ++numWaiters;
-                while ((availableSequence = cursor.get()) < sequence)
-                {
+                while ((availableSequence = cursor.get()) < sequence) {
                     barrier.checkAlert();
                     processorNotifyCondition.await();
                 }
-            }
-            finally
-            {
+            } finally {
                 --numWaiters;
                 lock.unlock();
             }
         }
 
-        if (0 != dependents.length)
-        {
-            while ((availableSequence = getMinimumSequence(dependents)) < sequence)
-            {
+        if (0 != dependents.length) {
+            while ((availableSequence = getMinimumSequence(dependents)) < sequence) {
                 barrier.checkAlert();
             }
         }
@@ -71,36 +62,27 @@ public final class BlockingWaitStrategy implements WaitStrategy
     @Override
     public long waitFor(final long sequence, final Sequence cursor, final Sequence[] dependents, final SequenceBarrier barrier,
                         final long timeout, final TimeUnit sourceUnit)
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         long availableSequence;
-        if ((availableSequence = cursor.get()) < sequence)
-        {
+        if ((availableSequence = cursor.get()) < sequence) {
             lock.lock();
-            try
-            {
+            try {
                 ++numWaiters;
-                while ((availableSequence = cursor.get()) < sequence)
-                {
+                while ((availableSequence = cursor.get()) < sequence) {
                     barrier.checkAlert();
 
-                    if (!processorNotifyCondition.await(timeout, sourceUnit))
-                    {
+                    if (!processorNotifyCondition.await(timeout, sourceUnit)) {
                         break;
                     }
                 }
-            }
-            finally
-            {
+            } finally {
                 --numWaiters;
                 lock.unlock();
             }
         }
 
-        if (0 != dependents.length)
-        {
-            while ((availableSequence = getMinimumSequence(dependents)) < sequence)
-            {
+        if (0 != dependents.length) {
+            while ((availableSequence = getMinimumSequence(dependents)) < sequence) {
                 barrier.checkAlert();
             }
         }
@@ -109,17 +91,12 @@ public final class BlockingWaitStrategy implements WaitStrategy
     }
 
     @Override
-    public void signalAllWhenBlocking()
-    {
-        if (0 != numWaiters)
-        {
+    public void signalAllWhenBlocking() {
+        if (0 != numWaiters) {
             lock.lock();
-            try
-            {
+            try {
                 processorNotifyCondition.signalAll();
-            }
-            finally
-            {
+            } finally {
                 lock.unlock();
             }
         }

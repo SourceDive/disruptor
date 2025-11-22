@@ -26,15 +26,13 @@ import java.util.concurrent.atomic.AtomicReference;
  * The {@link SequenceGroup#get()} and {@link SequenceGroup#set(long)} methods are lock free and can be
  * concurrently be called with the {@link SequenceGroup#add(Sequence)} and {@link SequenceGroup#remove(Sequence)}.
  */
-public final class SequenceGroup extends Sequence
-{
+public final class SequenceGroup extends Sequence {
     private final AtomicReference<Sequence[]> sequencesRef = new AtomicReference<Sequence[]>(new Sequence[0]);
 
     /**
      * Default Constructor
      */
-    public SequenceGroup()
-    {
+    public SequenceGroup() {
     }
 
     /**
@@ -43,8 +41,7 @@ public final class SequenceGroup extends Sequence
      * @return the minimum sequence value for the group.
      */
     @Override
-    public long get()
-    {
+    public long get() {
         return Util.getMinimumSequence(sequencesRef.get());
     }
 
@@ -54,11 +51,9 @@ public final class SequenceGroup extends Sequence
      * @param value to set the group of sequences to.
      */
     @Override
-    public void set(final long value)
-    {
+    public void set(final long value) {
         final Sequence[] sequences = sequencesRef.get();
-        for (int i = 0, size = sequences.length; i < size; i++)
-        {
+        for (int i = 0, size = sequences.length; i < size; i++) {
             sequences[i].set(value);
         }
     }
@@ -68,12 +63,10 @@ public final class SequenceGroup extends Sequence
      *
      * @param sequence to be added to the aggregate.
      */
-    public void add(final Sequence sequence)
-    {
+    public void add(final Sequence sequence) {
         Sequence[] oldSequences;
         Sequence[] newSequences;
-        do
-        {
+        do {
             oldSequences = sequencesRef.get();
             final int oldSize = oldSequences.length;
             newSequences = new Sequence[oldSize + 1];
@@ -89,33 +82,26 @@ public final class SequenceGroup extends Sequence
      * @param sequence to be removed from this aggregate.
      * @return true if the sequence was removed otherwise false.
      */
-    public boolean remove(final Sequence sequence)
-    {
+    public boolean remove(final Sequence sequence) {
         boolean found = false;
         Sequence[] oldSequences;
         Sequence[] newSequences;
-        do
-        {
+        do {
             oldSequences = sequencesRef.get();
             final int oldSize = oldSequences.length;
             newSequences = new Sequence[oldSize - 1];
 
             int pos = 0;
-            for (int i = 0; i < oldSize; i++)
-            {
+            for (int i = 0; i < oldSize; i++) {
                 final Sequence testSequence = oldSequences[i];
-                if (sequence == testSequence && !found)
-                {
+                if (sequence == testSequence && !found) {
                     found = true;
-                }
-                else
-                {
+                } else {
                     newSequences[pos++] = testSequence;
                 }
             }
 
-            if (!found)
-            {
+            if (!found) {
                 break;
             }
         }
@@ -129,8 +115,7 @@ public final class SequenceGroup extends Sequence
      *
      * @return the size of the group.
      */
-    public int size()
-    {
+    public int size() {
         return sequencesRef.get().length;
     }
 }

@@ -24,20 +24,17 @@ import static com.lmax.disruptor.util.Util.getMinimumSequence;
 
 /**
  * Strategy to be used when there are multiple publisher threads claiming sequences.
- *
+ * <p>
  * This strategy requires sufficient cores to allow multiple publishers to be concurrently claiming sequences.
  */
 public final class MultiThreadedClaimStrategy
-    implements ClaimStrategy
-{
+        implements ClaimStrategy {
     private final int bufferSize;
     private final PaddedAtomicLong claimSequence = new PaddedAtomicLong(Sequencer.INITIAL_CURSOR_VALUE);
 
-    private final ThreadLocal<MutableLong> minGatingSequenceThreadLocal = new ThreadLocal<MutableLong>()
-    {
+    private final ThreadLocal<MutableLong> minGatingSequenceThreadLocal = new ThreadLocal<MutableLong>() {
         @Override
-        protected MutableLong initialValue()
-        {
+        protected MutableLong initialValue() {
             return new MutableLong(Sequencer.INITIAL_CURSOR_VALUE);
         }
     };
@@ -47,35 +44,29 @@ public final class MultiThreadedClaimStrategy
      *
      * @param bufferSize for the underlying data structure.
      */
-    public MultiThreadedClaimStrategy(final int bufferSize)
-    {
+    public MultiThreadedClaimStrategy(final int bufferSize) {
         this.bufferSize = bufferSize;
     }
 
     @Override
-    public int getBufferSize()
-    {
+    public int getBufferSize() {
         return bufferSize;
     }
 
     @Override
-    public long getSequence()
-    {
+    public long getSequence() {
         return claimSequence.get();
     }
 
     @Override
-    public boolean hasAvailableCapacity(final int availableCapacity, final Sequence[] dependentSequences)
-    {
+    public boolean hasAvailableCapacity(final int availableCapacity, final Sequence[] dependentSequences) {
         final long wrapPoint = (claimSequence.get() + availableCapacity) - bufferSize;
         final MutableLong minGatingSequence = minGatingSequenceThreadLocal.get();
-        if (wrapPoint > minGatingSequence.get())
-        {
+        if (wrapPoint > minGatingSequence.get()) {
             long minSequence = getMinimumSequence(dependentSequences);
             minGatingSequence.set(minSequence);
 
-            if (wrapPoint > minSequence)
-            {
+            if (wrapPoint > minSequence) {
                 return false;
             }
         }
@@ -84,8 +75,7 @@ public final class MultiThreadedClaimStrategy
     }
 
     @Override
-    public long incrementAndGet(final Sequence[] dependentSequences)
-    {
+    public long incrementAndGet(final Sequence[] dependentSequences) {
         final MutableLong minGatingSequence = minGatingSequenceThreadLocal.get();
         waitForCapacity(dependentSequences, minGatingSequence);
 
@@ -96,8 +86,7 @@ public final class MultiThreadedClaimStrategy
     }
 
     @Override
-    public long incrementAndGet(final int delta, final Sequence[] dependentSequences)
-    {
+    public long incrementAndGet(final int delta, final Sequence[] dependentSequences) {
         final long nextSequence = claimSequence.addAndGet(delta);
         waitForFreeSlotAt(nextSequence, dependentSequences, minGatingSequenceThreadLocal.get());
 
@@ -105,32 +94,26 @@ public final class MultiThreadedClaimStrategy
     }
 
     @Override
-    public void setSequence(final long sequence, final Sequence[] dependentSequences)
-    {
+    public void setSequence(final long sequence, final Sequence[] dependentSequences) {
         claimSequence.lazySet(sequence);
         waitForFreeSlotAt(sequence, dependentSequences, minGatingSequenceThreadLocal.get());
     }
 
     @Override
-    public void serialisePublishing(final long sequence, final Sequence cursor, final int batchSize)
-    {
+    public void serialisePublishing(final long sequence, final Sequence cursor, final int batchSize) {
         final long expectedSequence = sequence - batchSize;
-        while (expectedSequence != cursor.get())
-        {
+        while (expectedSequence != cursor.get()) {
             // busy spin
         }
 
         cursor.set(sequence);
     }
 
-    private void waitForCapacity(final Sequence[] dependentSequences, final MutableLong minGatingSequence)
-    {
+    private void waitForCapacity(final Sequence[] dependentSequences, final MutableLong minGatingSequence) {
         final long wrapPoint = (claimSequence.get() + 1L) - bufferSize;
-        if (wrapPoint > minGatingSequence.get())
-        {
+        if (wrapPoint > minGatingSequence.get()) {
             long minSequence;
-            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences)))
-            {
+            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences))) {
                 LockSupport.parkNanos(1L);
             }
 
@@ -138,14 +121,11 @@ public final class MultiThreadedClaimStrategy
         }
     }
 
-    private void waitForFreeSlotAt(final long sequence, final Sequence[] dependentSequences, final MutableLong minGatingSequence)
-    {
+    private void waitForFreeSlotAt(final long sequence, final Sequence[] dependentSequences, final MutableLong minGatingSequence) {
         final long wrapPoint = sequence - bufferSize;
-        if (wrapPoint > minGatingSequence.get())
-        {
+        if (wrapPoint > minGatingSequence.get()) {
             long minSequence;
-            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences)))
-            {
+            while (wrapPoint > (minSequence = getMinimumSequence(dependentSequences))) {
                 LockSupport.parkNanos(1L);
             }
 

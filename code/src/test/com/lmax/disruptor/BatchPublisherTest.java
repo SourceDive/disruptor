@@ -21,17 +21,16 @@ import org.junit.Test;
 import static org.hamcrest.core.Is.is;
 import static org.junit.Assert.assertThat;
 
-public final class BatchPublisherTest
-{
+public final class BatchPublisherTest {
     private final RingBuffer<StubEvent> ringBuffer = new RingBuffer<StubEvent>(StubEvent.EVENT_FACTORY, 32);
     private final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
+
     {
         ringBuffer.setGatingSequences(new NoOpEventProcessor(ringBuffer).getSequence());
     }
 
     @Test
-    public void shouldClaimBatchAndPublishBack() throws Exception
-    {
+    public void shouldClaimBatchAndPublishBack() throws Exception {
         final int batchSize = 5;
         final BatchDescriptor batchDescriptor = ringBuffer.newBatchDescriptor(batchSize);
 

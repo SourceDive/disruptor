@@ -15,9 +15,6 @@
  */
 package com.lmax.disruptor;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import com.lmax.disruptor.support.StubEvent;
 import com.lmax.disruptor.util.Util;
 import org.jmock.Expectations;
@@ -29,24 +26,24 @@ import org.junit.runner.RunWith;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 
 @RunWith(JMock.class)
-public final class SequenceBarrierTest
-{
+public final class SequenceBarrierTest {
     private Mockery context = new Mockery();
     private RingBuffer<StubEvent> ringBuffer = new RingBuffer<StubEvent>(StubEvent.EVENT_FACTORY, 64);
     private EventProcessor eventProcessor1 = context.mock(EventProcessor.class, "ep1");
     private EventProcessor eventProcessor2 = context.mock(EventProcessor.class, "ep2");
     private EventProcessor eventProcessor3 = context.mock(EventProcessor.class, "ep3");
 
-    public SequenceBarrierTest()
-    {
+    public SequenceBarrierTest() {
         ringBuffer.setGatingSequences(new NoOpEventProcessor(ringBuffer).getSequence());
     }
 
     @Test
-    public void shouldWaitForWorkCompleteWhereCompleteWorkThresholdIsAhead() throws Exception
-    {
+    public void shouldWaitForWorkCompleteWhereCompleteWorkThresholdIsAhead() throws Exception {
         final long expectedNumberMessages = 10;
         final long expectedWorkSequence = 9;
         fillRingBuffer(expectedNumberMessages);
@@ -55,8 +52,7 @@ public final class SequenceBarrierTest
         final Sequence sequence2 = new Sequence(expectedWorkSequence);
         final Sequence sequence3 = new Sequence(expectedNumberMessages);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 one(eventProcessor1).getSequence();
                 will(returnValue(sequence1));
@@ -70,38 +66,33 @@ public final class SequenceBarrierTest
         });
 
         SequenceBarrier sequenceBarrier =
-            ringBuffer.newBarrier(eventProcessor1.getSequence(), eventProcessor2.getSequence(), eventProcessor3.getSequence());
+                ringBuffer.newBarrier(eventProcessor1.getSequence(), eventProcessor2.getSequence(), eventProcessor3.getSequence());
 
         long completedWorkSequence = sequenceBarrier.waitFor(expectedWorkSequence);
         assertTrue(completedWorkSequence >= expectedWorkSequence);
     }
 
     @Test
-    public void shouldWaitForWorkCompleteWhereAllWorkersAreBlockedOnRingBuffer() throws Exception
-    {
+    public void shouldWaitForWorkCompleteWhereAllWorkersAreBlockedOnRingBuffer() throws Exception {
         long expectedNumberMessages = 10;
         fillRingBuffer(expectedNumberMessages);
 
         final StubEventProcessor[] workers = new StubEventProcessor[3];
-        for (int i = 0, size = workers.length; i < size; i++)
-        {
+        for (int i = 0, size = workers.length; i < size; i++) {
             workers[i] = new StubEventProcessor();
             workers[i].setSequence(expectedNumberMessages - 1);
         }
 
         final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier(Util.getSequencesFor(workers));
 
-        Runnable runnable = new Runnable()
-        {
-            public void run()
-            {
+        Runnable runnable = new Runnable() {
+            public void run() {
                 long sequence = ringBuffer.next();
                 StubEvent event = ringBuffer.get(sequence);
                 event.setValue((int) sequence);
                 ringBuffer.publish(sequence);
 
-                for (StubEventProcessor stubWorker : workers)
-                {
+                for (StubEventProcessor stubWorker : workers) {
                     stubWorker.setSequence(sequence);
                 }
             }
@@ -115,8 +106,7 @@ public final class SequenceBarrierTest
     }
 
     @Test
-    public void shouldInterruptDuringBusySpin() throws Exception
-    {
+    public void shouldInterruptDuringBusySpin() throws Exception {
         final long expectedNumberMessages = 10;
         fillRingBuffer(expectedNumberMessages);
 
@@ -125,8 +115,7 @@ public final class SequenceBarrierTest
         final Sequence sequence2 = new CountDownLatchSequence(8L, latch);
         final Sequence sequence3 = new CountDownLatchSequence(8L, latch);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 one(eventProcessor1).getSequence();
                 will(returnValue(sequence1));
@@ -140,23 +129,16 @@ public final class SequenceBarrierTest
         });
 
         final SequenceBarrier sequenceBarrier =
-            ringBuffer.newBarrier(Util.getSequencesFor(eventProcessor1, eventProcessor2, eventProcessor3));
+                ringBuffer.newBarrier(Util.getSequencesFor(eventProcessor1, eventProcessor2, eventProcessor3));
 
-        final boolean[] alerted = { false };
-        Thread t = new Thread(new Runnable()
-        {
-            public void run()
-            {
-                try
-                {
+        final boolean[] alerted = {false};
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                try {
                     sequenceBarrier.waitFor(expectedNumberMessages - 1);
-                }
-                catch (AlertException e)
-                {
+                } catch (AlertException e) {
                     alerted[0] = true;
-                }
-                catch (InterruptedException e)
-                {
+                } catch (InterruptedException e) {
                     // don't care
                 }
             }
@@ -171,26 +153,21 @@ public final class SequenceBarrierTest
     }
 
     @Test
-    public void shouldWaitForWorkCompleteWhereCompleteWorkThresholdIsBehind() throws Exception
-    {
+    public void shouldWaitForWorkCompleteWhereCompleteWorkThresholdIsBehind() throws Exception {
         long expectedNumberMessages = 10;
         fillRingBuffer(expectedNumberMessages);
 
         final StubEventProcessor[] eventProcessors = new StubEventProcessor[3];
-        for (int i = 0, size = eventProcessors.length; i < size; i++)
-        {
+        for (int i = 0, size = eventProcessors.length; i < size; i++) {
             eventProcessors[i] = new StubEventProcessor();
             eventProcessors[i].setSequence(expectedNumberMessages - 2);
         }
 
         final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier(Util.getSequencesFor(eventProcessors));
 
-        Runnable runnable = new Runnable()
-        {
-            public void run()
-            {
-                for (StubEventProcessor stubWorker : eventProcessors)
-                {
+        Runnable runnable = new Runnable() {
+            public void run() {
+                for (StubEventProcessor stubWorker : eventProcessors) {
                     stubWorker.setSequence(stubWorker.getSequence().get() + 1L);
                 }
             }
@@ -204,8 +181,7 @@ public final class SequenceBarrierTest
     }
 
     @Test
-    public void shouldSetAndClearAlertStatus()
-    {
+    public void shouldSetAndClearAlertStatus() {
         SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
 
         assertFalse(sequenceBarrier.isAlerted());
@@ -217,10 +193,8 @@ public final class SequenceBarrierTest
         assertFalse(sequenceBarrier.isAlerted());
     }
 
-    private void fillRingBuffer(long expectedNumberMessages) throws InterruptedException
-    {
-        for (long i = 0; i < expectedNumberMessages; i++)
-        {
+    private void fillRingBuffer(long expectedNumberMessages) throws InterruptedException {
+        for (long i = 0; i < expectedNumberMessages; i++) {
             long sequence = ringBuffer.next();
             StubEvent event = ringBuffer.get(sequence);
             event.setValue((int) i);
@@ -228,45 +202,37 @@ public final class SequenceBarrierTest
         }
     }
 
-    private static final class StubEventProcessor implements EventProcessor
-    {
+    private static final class StubEventProcessor implements EventProcessor {
         private final Sequence sequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
 
-        public void setSequence(long sequence)
-        {
+        public void setSequence(long sequence) {
             this.sequence.set(sequence);
         }
 
         @Override
-        public Sequence getSequence()
-        {
+        public Sequence getSequence() {
             return sequence;
         }
 
         @Override
-        public void halt()
-        {
+        public void halt() {
         }
 
         @Override
-        public void run()
-        {
+        public void run() {
         }
     }
 
-    private final static class CountDownLatchSequence extends Sequence
-    {
+    private final static class CountDownLatchSequence extends Sequence {
         private final CountDownLatch latch;
 
-        private CountDownLatchSequence(final long initialValue, final CountDownLatch latch)
-        {
+        private CountDownLatchSequence(final long initialValue, final CountDownLatch latch) {
             super(initialValue);
             this.latch = latch;
         }
 
         @Override
-        public long get()
-        {
+        public long get() {
             latch.countDown();
             return super.get();
         }

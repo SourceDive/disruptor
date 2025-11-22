@@ -20,8 +20,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * {@link SequenceBarrier} handed out for gating {@link EventProcessor}s on a cursor sequence and optional dependent {@link EventProcessor}(s)
  */
-final class ProcessingSequenceBarrier implements SequenceBarrier
-{
+final class ProcessingSequenceBarrier implements SequenceBarrier {
     private final WaitStrategy waitStrategy;
     private final Sequence cursorSequence;
     private final Sequence[] dependentSequences;
@@ -29,8 +28,7 @@ final class ProcessingSequenceBarrier implements SequenceBarrier
 
     public ProcessingSequenceBarrier(final WaitStrategy waitStrategy,
                                      final Sequence cursorSequence,
-                                     final Sequence[] dependentSequences)
-    {
+                                     final Sequence[] dependentSequences) {
         this.waitStrategy = waitStrategy;
         this.cursorSequence = cursorSequence;
         this.dependentSequences = dependentSequences;
@@ -38,8 +36,7 @@ final class ProcessingSequenceBarrier implements SequenceBarrier
 
     @Override
     public long waitFor(final long sequence)
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         checkAlert();
 
         return waitStrategy.waitFor(sequence, cursorSequence, dependentSequences, this);
@@ -47,43 +44,36 @@ final class ProcessingSequenceBarrier implements SequenceBarrier
 
     @Override
     public long waitFor(final long sequence, final long timeout, final TimeUnit units)
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         checkAlert();
 
         return waitStrategy.waitFor(sequence, cursorSequence, dependentSequences, this, timeout, units);
     }
 
     @Override
-    public long getCursor()
-    {
+    public long getCursor() {
         return cursorSequence.get();
     }
 
     @Override
-    public boolean isAlerted()
-    {
+    public boolean isAlerted() {
         return alerted;
     }
 
     @Override
-    public void alert()
-    {
+    public void alert() {
         alerted = true;
         waitStrategy.signalAllWhenBlocking();
     }
 
     @Override
-    public void clearAlert()
-    {
+    public void clearAlert() {
         alerted = false;
     }
 
     @Override
-    public void checkAlert() throws AlertException
-    {
-        if (alerted)
-        {
+    public void checkAlert() throws AlertException {
+        if (alerted) {
             throw AlertException.INSTANCE;
         }
     }

@@ -19,42 +19,35 @@ import com.lmax.disruptor.EventHandler;
 import com.lmax.disruptor.EventProcessor;
 import com.lmax.disruptor.SequenceBarrier;
 
-class EventProcessorInfo<T>
-{
+class EventProcessorInfo<T> {
     private final EventProcessor eventprocessor;
     private final EventHandler<T> handler;
     private final SequenceBarrier barrier;
     private boolean endOfChain = true;
 
-    EventProcessorInfo(final EventProcessor eventprocessor, final EventHandler<T> handler, final SequenceBarrier barrier)
-    {
+    EventProcessorInfo(final EventProcessor eventprocessor, final EventHandler<T> handler, final SequenceBarrier barrier) {
         this.eventprocessor = eventprocessor;
         this.handler = handler;
         this.barrier = barrier;
     }
 
-    public EventProcessor getEventProcessor()
-    {
+    public EventProcessor getEventProcessor() {
         return eventprocessor;
     }
 
-    public EventHandler<T> getHandler()
-    {
+    public EventHandler<T> getHandler() {
         return handler;
     }
 
-    public SequenceBarrier getBarrier()
-    {
+    public SequenceBarrier getBarrier() {
         return barrier;
     }
 
-    public boolean isEndOfChain()
-    {
+    public boolean isEndOfChain() {
         return endOfChain;
     }
 
-    public void markAsUsedInBarrier()
-    {
+    public void markAsUsedInBarrier() {
         endOfChain = false;
     }
 }

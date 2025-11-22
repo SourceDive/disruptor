@@ -20,28 +20,24 @@ package com.lmax.disruptor;
  *
  * @param <T> implementation storing the data for sharing during exchange or parallel coordination of an event.
  */
-public final class RingBuffer<T> extends Sequencer
-{
+public final class RingBuffer<T> extends Sequencer {
     private final int indexMask;
     private final Object[] entries;
 
     /**
      * Construct a RingBuffer with the full option set.
      *
-     * @param eventFactory to newInstance entries for filling the RingBuffer
+     * @param eventFactory  to newInstance entries for filling the RingBuffer
      * @param claimStrategy threading strategy for publisher claiming entries in the ring.
-     * @param waitStrategy waiting strategy employed by processorsToTrack waiting on entries becoming available.
-     *
+     * @param waitStrategy  waiting strategy employed by processorsToTrack waiting on entries becoming available.
      * @throws IllegalArgumentException if bufferSize is not a power of 2
      */
     public RingBuffer(final EventFactory<T> eventFactory,
                       final ClaimStrategy claimStrategy,
-                      final WaitStrategy waitStrategy)
-    {
+                      final WaitStrategy waitStrategy) {
         super(claimStrategy, waitStrategy);
 
-        if (Integer.bitCount(claimStrategy.getBufferSize()) != 1)
-        {
+        if (Integer.bitCount(claimStrategy.getBufferSize()) != 1) {
             throw new IllegalArgumentException("bufferSize must be a power of 2");
         }
 
@@ -56,13 +52,12 @@ public final class RingBuffer<T> extends Sequencer
      * {@link MultiThreadedClaimStrategy} and {@link BlockingWaitStrategy}
      *
      * @param eventFactory to newInstance entries for filling the RingBuffer
-     * @param bufferSize of the RingBuffer that will be rounded up to the next power of 2
+     * @param bufferSize   of the RingBuffer that will be rounded up to the next power of 2
      */
-    public RingBuffer(final EventFactory<T> eventFactory, final int bufferSize)
-    {
+    public RingBuffer(final EventFactory<T> eventFactory, final int bufferSize) {
         this(eventFactory,
-             new MultiThreadedClaimStrategy(bufferSize),
-             new BlockingWaitStrategy());
+                new MultiThreadedClaimStrategy(bufferSize),
+                new BlockingWaitStrategy());
     }
 
     /**
@@ -72,15 +67,12 @@ public final class RingBuffer<T> extends Sequencer
      * @return event for the sequence
      */
     @SuppressWarnings("unchecked")
-    public T get(final long sequence)
-    {
-        return (T)entries[(int)sequence & indexMask];
+    public T get(final long sequence) {
+        return (T) entries[(int) sequence & indexMask];
     }
 
-    private void fill(final EventFactory<T> eventFactory)
-    {
-        for (int i = 0; i < entries.length; i++)
-        {
+    private void fill(final EventFactory<T> eventFactory) {
+        for (int i = 0; i < entries.length; i++) {
             entries[i] = eventFactory.newInstance();
         }
     }

@@ -20,32 +20,26 @@ import com.lmax.disruptor.support.TestEvent;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public class DelayedEventHandler implements EventHandler<TestEvent>
-{
+public class DelayedEventHandler implements EventHandler<TestEvent> {
     private final AtomicBoolean readyToProcessEvent = new AtomicBoolean(false);
     private volatile boolean stopped = false;
 
     @Override
-    public void onEvent(final TestEvent entry, final long sequence, final boolean endOfBatch) throws Exception
-    {
+    public void onEvent(final TestEvent entry, final long sequence, final boolean endOfBatch) throws Exception {
         waitForAndSetFlag(false);
     }
 
-    public void processEvent()
-    {
+    public void processEvent() {
         waitForAndSetFlag(true);
     }
 
-    public void stopWaiting()
-    {
+    public void stopWaiting() {
         stopped = true;
     }
 
-    private void waitForAndSetFlag(final boolean newValue)
-    {
+    private void waitForAndSetFlag(final boolean newValue) {
         while (!stopped && !Thread.currentThread().isInterrupted() &&
-               !readyToProcessEvent.compareAndSet(!newValue, newValue))
-        {
+                !readyToProcessEvent.compareAndSet(!newValue, newValue)) {
             Thread.yield();
         }
     }

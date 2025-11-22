@@ -28,10 +28,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static junit.framework.Assert.*;
 
 @RunWith(JMock.class)
-public final class SingleThreadedClaimStrategyTest
-{
-    private Mockery context = new Mockery()
-    {
+public final class SingleThreadedClaimStrategyTest {
+    private Mockery context = new Mockery() {
         {
             setImposteriser(ClassImposteriser.INSTANCE);
         }
@@ -41,30 +39,26 @@ public final class SingleThreadedClaimStrategyTest
     private final ClaimStrategy claimStrategy = new SingleThreadedClaimStrategy(BUFFER_SIZE);
 
     @Test
-    public void shouldGetCorrectBufferSize()
-    {
+    public void shouldGetCorrectBufferSize() {
         assertEquals(BUFFER_SIZE, claimStrategy.getBufferSize());
     }
 
     @Test
-    public void shouldGetInitialSequence()
-    {
+    public void shouldGetInitialSequence() {
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, claimStrategy.getSequence());
     }
 
     @Test
-    public void shouldClaimInitialSequence()
-    {
+    public void shouldClaimInitialSequence() {
         final Sequence dependentSequence = context.mock(Sequence.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 never(dependentSequence);
             }
         });
 
-        Sequence[] dependentSequences = { dependentSequence };
+        Sequence[] dependentSequences = {dependentSequence};
         final long expectedSequence = Sequencer.INITIAL_CURSOR_VALUE + 1L;
 
         assertEquals(expectedSequence, claimStrategy.incrementAndGet(dependentSequences));
@@ -72,18 +66,16 @@ public final class SingleThreadedClaimStrategyTest
     }
 
     @Test
-    public void shouldClaimInitialBatchOfSequences()
-    {
+    public void shouldClaimInitialBatchOfSequences() {
         final Sequence dependentSequence = context.mock(Sequence.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 never(dependentSequence);
             }
         });
 
-        Sequence[] dependentSequences = { dependentSequence };
+        Sequence[] dependentSequences = {dependentSequence};
         final int batchSize = 5;
         final long expectedSequence = Sequencer.INITIAL_CURSOR_VALUE + batchSize;
 
@@ -92,18 +84,16 @@ public final class SingleThreadedClaimStrategyTest
     }
 
     @Test
-    public void shouldSetSequenceToValue()
-    {
+    public void shouldSetSequenceToValue() {
         final Sequence dependentSequence = context.mock(Sequence.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 never(dependentSequence);
             }
         });
 
-        Sequence[] dependentSequences = { dependentSequence };
+        Sequence[] dependentSequences = {dependentSequence};
         final int expectedSequence = 5;
         claimStrategy.setSequence(expectedSequence, dependentSequences);
 
@@ -111,57 +101,50 @@ public final class SingleThreadedClaimStrategyTest
     }
 
     @Test
-    public void shouldHaveInitialAvailableCapacity()
-    {
+    public void shouldHaveInitialAvailableCapacity() {
         final Sequence dependentSequence = context.mock(Sequence.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 never(dependentSequence);
             }
         });
 
-        Sequence[] dependentSequences = { dependentSequence };
+        Sequence[] dependentSequences = {dependentSequence};
 
         assertTrue(claimStrategy.hasAvailableCapacity(1, dependentSequences));
     }
 
     @Test
-    public void shouldNotHaveAvailableCapacityWhenBufferIsFull()
-    {
+    public void shouldNotHaveAvailableCapacityWhenBufferIsFull() {
         final Sequence dependentSequence = context.mock(Sequence.class);
 
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 oneOf(dependentSequence).get();
                 will(returnValue(Long.valueOf(Sequencer.INITIAL_CURSOR_VALUE)));
             }
         });
 
-        Sequence[] dependentSequences = { dependentSequence };
+        Sequence[] dependentSequences = {dependentSequence};
         claimStrategy.setSequence(claimStrategy.getBufferSize() - 1L, dependentSequences);
 
         assertFalse(claimStrategy.hasAvailableCapacity(1, dependentSequences));
     }
 
     @Test
-    public void shouldNotReturnNextClaimSequenceUntilBufferHasReserve() throws InterruptedException
-    {
+    public void shouldNotReturnNextClaimSequenceUntilBufferHasReserve() throws InterruptedException {
         final Sequence dependentSequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
-        final Sequence[] dependentSequences = { dependentSequence };
+        final Sequence[] dependentSequences = {dependentSequence};
         claimStrategy.setSequence(claimStrategy.getBufferSize() - 1L, dependentSequences);
 
         final AtomicBoolean done = new AtomicBoolean(false);
         final CountDownLatch beforeLatch = new CountDownLatch(1);
         final CountDownLatch afterLatch = new CountDownLatch(1);
 
-        final Runnable publisher = new Runnable()
-        {
+        final Runnable publisher = new Runnable() {
             @Override
-            public void run()
-            {
+            public void run() {
                 beforeLatch.countDown();
 
                 assertEquals(claimStrategy.getBufferSize(), claimStrategy.incrementAndGet(dependentSequences));
@@ -184,10 +167,9 @@ public final class SingleThreadedClaimStrategyTest
     }
 
     @Test
-    public void shouldSerialisePublishingOnTheCursor()
-    {
+    public void shouldSerialisePublishingOnTheCursor() {
         final Sequence dependentSequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
-        final Sequence[] dependentSequences = { dependentSequence };
+        final Sequence[] dependentSequences = {dependentSequence};
 
         final long sequence = claimStrategy.incrementAndGet(dependentSequences);
 

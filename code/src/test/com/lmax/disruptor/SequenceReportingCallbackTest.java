@@ -22,15 +22,13 @@ import java.util.concurrent.CountDownLatch;
 
 import static org.junit.Assert.assertEquals;
 
-public class SequenceReportingCallbackTest
-{
+public class SequenceReportingCallbackTest {
     private final CountDownLatch callbackLatch = new CountDownLatch(1);
     private final CountDownLatch onEndOfBatchLatch = new CountDownLatch(1);
 
     @Test
     public void shouldReportProgressByUpdatingSequenceViaCallback()
-        throws Exception
-    {
+            throws Exception {
         final RingBuffer<StubEvent> ringBuffer = new RingBuffer<StubEvent>(StubEvent.EVENT_FACTORY, 16);
         final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
         final SequenceReportingEventHandler<StubEvent> handler = new TestSequenceReportingEventHandler();
@@ -54,19 +52,16 @@ public class SequenceReportingCallbackTest
         thread.join();
     }
 
-    private class TestSequenceReportingEventHandler implements SequenceReportingEventHandler<StubEvent>
-    {
+    private class TestSequenceReportingEventHandler implements SequenceReportingEventHandler<StubEvent> {
         private Sequence sequenceCallback;
 
         @Override
-        public void setSequenceCallback(final Sequence sequenceTrackerCallback)
-        {
+        public void setSequenceCallback(final Sequence sequenceTrackerCallback) {
             this.sequenceCallback = sequenceTrackerCallback;
         }
 
         @Override
-        public void onEvent(final StubEvent event, final long sequence, final boolean endOfBatch) throws Exception
-        {
+        public void onEvent(final StubEvent event, final long sequence, final boolean endOfBatch) throws Exception {
             sequenceCallback.set(sequence);
             callbackLatch.countDown();
         }

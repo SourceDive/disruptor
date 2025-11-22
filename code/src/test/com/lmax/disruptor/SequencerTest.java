@@ -27,8 +27,7 @@ import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
 
-public final class SequencerTest
-{
+public final class SequencerTest {
     private final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(new DaemonThreadFactory());
     private static final int BUFFER_SIZE = 4;
 
@@ -36,20 +35,17 @@ public final class SequencerTest
 
     private final Sequence gatingSequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
 
-    public SequencerTest()
-    {
+    public SequencerTest() {
         sequencer.setGatingSequences(gatingSequence);
     }
 
     @Test
-    public void shouldStartWithInitialValue()
-    {
+    public void shouldStartWithInitialValue() {
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, sequencer.getCursor());
     }
 
     @Test
-    public void shouldGetPublishFirstSequence()
-    {
+    public void shouldGetPublishFirstSequence() {
         final long sequence = sequencer.next();
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, sequencer.getCursor());
         assertEquals(sequence, 0L);
@@ -59,22 +55,19 @@ public final class SequencerTest
     }
 
     @Test
-    public void shouldIndicateAvailableCapacity()
-    {
+    public void shouldIndicateAvailableCapacity() {
         assertTrue(sequencer.hasAvailableCapacity(1));
     }
 
     @Test
-    public void voidShouldIndicateNoAvailableCapacity()
-    {
+    public void voidShouldIndicateNoAvailableCapacity() {
         fillBuffer();
 
         assertFalse(sequencer.hasAvailableCapacity(1));
     }
 
     @Test
-    public void shouldForceClaimSequence()
-    {
+    public void shouldForceClaimSequence() {
         final long claimSequence = 3L;
 
         final long sequence = sequencer.claim(claimSequence);
@@ -86,8 +79,7 @@ public final class SequencerTest
     }
 
     @Test
-    public void shouldPublishSequenceBatch()
-    {
+    public void shouldPublishSequenceBatch() {
         final int batchSize = 3;
         BatchDescriptor batchDescriptor = new BatchDescriptor(batchSize);
 
@@ -102,8 +94,7 @@ public final class SequencerTest
 
     @Test
     public void shouldWaitOnSequence()
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         final SequenceBarrier barrier = sequencer.newBarrier();
         final long sequence = sequencer.next();
         sequencer.publish(sequence);
@@ -113,8 +104,7 @@ public final class SequencerTest
 
     @Test
     public void shouldWaitOnSequenceShowingBatchingEffect()
-        throws AlertException, InterruptedException
-    {
+            throws AlertException, InterruptedException {
         final SequenceBarrier barrier = sequencer.newBarrier();
         sequencer.publish(sequencer.next());
         sequencer.publish(sequencer.next());
@@ -127,25 +117,19 @@ public final class SequencerTest
 
     @Test
     public void shouldSignalWaitingProcessorWhenSequenceIsPublished()
-        throws InterruptedException
-    {
+            throws InterruptedException {
         final SequenceBarrier barrier = sequencer.newBarrier();
         final CountDownLatch waitingLatch = new CountDownLatch(1);
         final CountDownLatch doneLatch = new CountDownLatch(1);
         final long expectedSequence = Sequencer.INITIAL_CURSOR_VALUE + 1L;
 
-        EXECUTOR.submit(new Runnable()
-        {
+        EXECUTOR.submit(new Runnable() {
             @Override
-            public void run()
-            {
-                try
-                {
+            public void run() {
+                try {
                     waitingLatch.countDown();
                     assertEquals(expectedSequence, barrier.waitFor(expectedSequence));
-                }
-                catch (Exception e)
-                {
+                } catch (Exception e) {
                     // will not happen
                 }
 
@@ -165,8 +149,7 @@ public final class SequencerTest
 
     @Test
     public void shouldHoldUpPublisherWhenBufferIsFull()
-        throws InterruptedException
-    {
+            throws InterruptedException {
         fillBuffer();
 
         final CountDownLatch waitingLatch = new CountDownLatch(1);
@@ -175,11 +158,9 @@ public final class SequencerTest
         final long expectedFullSequence = Sequencer.INITIAL_CURSOR_VALUE + sequencer.getBufferSize();
         assertEquals(sequencer.getCursor(), expectedFullSequence);
 
-        EXECUTOR.submit(new Runnable()
-        {
+        EXECUTOR.submit(new Runnable() {
             @Override
-            public void run()
-            {
+            public void run() {
                 waitingLatch.countDown();
 
                 sequencer.publish(sequencer.next());
@@ -198,15 +179,13 @@ public final class SequencerTest
     }
 
     @Test
-    public void shouldNotTimeoutWhenBufferHasSufficientCapacity() throws TimeoutException
-    {
+    public void shouldNotTimeoutWhenBufferHasSufficientCapacity() throws TimeoutException {
         long sequence = sequencer.next(1000L, TimeUnit.MILLISECONDS);
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE + 1L, sequence);
     }
 
     @Test(expected = TimeoutException.class)
-    public void shouldThrowExceptionDueToTimeoutWhenInsufficientCapacity() throws TimeoutException
-    {
+    public void shouldThrowExceptionDueToTimeoutWhenInsufficientCapacity() throws TimeoutException {
         final long expectedFullSequence = Sequencer.INITIAL_CURSOR_VALUE + sequencer.getBufferSize();
         sequencer.claim(expectedFullSequence);
         sequencer.publish(expectedFullSequence);
@@ -215,8 +194,7 @@ public final class SequencerTest
     }
 
     @Test
-    public void shouldNotTimeoutWhenBufferHasSufficientCapacityForBatch() throws TimeoutException
-    {
+    public void shouldNotTimeoutWhenBufferHasSufficientCapacityForBatch() throws TimeoutException {
         final int batchSize = 3;
         BatchDescriptor batchDescriptor = sequencer.newBatchDescriptor(batchSize);
 
@@ -225,8 +203,7 @@ public final class SequencerTest
     }
 
     @Test(expected = TimeoutException.class)
-    public void shouldThrowExceptionDueToTimeoutWhenInsufficientCapacityForBatch() throws TimeoutException
-    {
+    public void shouldThrowExceptionDueToTimeoutWhenInsufficientCapacityForBatch() throws TimeoutException {
         final long expectedFullSequence = Sequencer.INITIAL_CURSOR_VALUE + sequencer.getBufferSize();
         sequencer.claim(expectedFullSequence);
         sequencer.publish(expectedFullSequence);
@@ -237,10 +214,8 @@ public final class SequencerTest
         sequencer.next(batchDescriptor, 1000L, TimeUnit.MILLISECONDS);
     }
 
-    private void fillBuffer()
-    {
-        for (int i = 0; i < BUFFER_SIZE; i++)
-        {
+    private void fillBuffer() {
+        for (int i = 0; i < BUFFER_SIZE; i++) {
             final long sequence = sequencer.next();
             sequencer.publish(sequence);
         }

@@ -15,14 +15,14 @@
  */
 package com.lmax.disruptor;
 
-import java.util.List;
-import java.util.concurrent.*;
-import java.util.concurrent.atomic.AtomicBoolean;
-
 import com.lmax.disruptor.support.DaemonThreadFactory;
 import com.lmax.disruptor.support.StubEvent;
 import com.lmax.disruptor.support.TestWaiter;
 import org.junit.Test;
+
+import java.util.List;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertTrue;
@@ -30,18 +30,17 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThat;
 
-public class RingBufferTest
-{
+public class RingBufferTest {
     private final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(new DaemonThreadFactory());
     private final RingBuffer<StubEvent> ringBuffer = new RingBuffer<StubEvent>(StubEvent.EVENT_FACTORY, 32);
     private final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
+
     {
         ringBuffer.setGatingSequences(new NoOpEventProcessor(ringBuffer).getSequence());
     }
 
     @Test
-    public void shouldClaimAndGet() throws Exception
-    {
+    public void shouldClaimAndGet() throws Exception {
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, ringBuffer.getCursor());
 
         StubEvent expectedEvent = new StubEvent(2701);
@@ -55,14 +54,13 @@ public class RingBufferTest
         assertEquals(0, sequence);
 
         StubEvent event = ringBuffer.get(sequence);
-        assertEquals(expectedEvent , event);
+        assertEquals(expectedEvent, event);
 
         assertEquals(0L, ringBuffer.getCursor());
     }
 
     @Test
-    public void shouldClaimAndGetWithTimeout() throws Exception
-    {
+    public void shouldClaimAndGetWithTimeout() throws Exception {
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, ringBuffer.getCursor());
 
         StubEvent expectedEvent = new StubEvent(2701);
@@ -82,15 +80,13 @@ public class RingBufferTest
     }
 
     @Test
-    public void shouldGetWithTimeout() throws Exception
-    {
+    public void shouldGetWithTimeout() throws Exception {
         long sequence = sequenceBarrier.waitFor(0, 5, TimeUnit.MILLISECONDS);
         assertEquals(Sequencer.INITIAL_CURSOR_VALUE, sequence);
     }
 
     @Test
-    public void shouldClaimAndGetInSeparateThread() throws Exception
-    {
+    public void shouldClaimAndGetInSeparateThread() throws Exception {
         Future<List<StubEvent>> messages = getMessages(0, 0);
 
         StubEvent expectedEvent = new StubEvent(2701);
@@ -104,11 +100,9 @@ public class RingBufferTest
     }
 
     @Test
-    public void shouldClaimAndGetMultipleMessages() throws Exception
-    {
+    public void shouldClaimAndGetMultipleMessages() throws Exception {
         int numMessages = ringBuffer.getBufferSize();
-        for (int i = 0; i < numMessages; i++)
-        {
+        for (int i = 0; i < numMessages; i++) {
             long sequence = ringBuffer.next();
             StubEvent event = ringBuffer.get(sequence);
             event.setValue(i);
@@ -119,19 +113,16 @@ public class RingBufferTest
         long available = sequenceBarrier.waitFor(expectedSequence);
         assertEquals(expectedSequence, available);
 
-        for (int i = 0; i < numMessages; i++)
-        {
+        for (int i = 0; i < numMessages; i++) {
             assertEquals(i, ringBuffer.get(i).getValue());
         }
     }
 
     @Test
-    public void shouldWrap() throws Exception
-    {
+    public void shouldWrap() throws Exception {
         int numMessages = ringBuffer.getBufferSize();
         int offset = 1000;
-        for (int i = 0; i < numMessages + offset; i++)
-        {
+        for (int i = 0; i < numMessages + offset; i++) {
             long sequence = ringBuffer.next();
             StubEvent event = ringBuffer.get(sequence);
             event.setValue(i);
@@ -142,15 +133,13 @@ public class RingBufferTest
         long available = sequenceBarrier.waitFor(expectedSequence);
         assertEquals(expectedSequence, available);
 
-        for (int i = offset; i < numMessages + offset; i++)
-        {
+        for (int i = offset; i < numMessages + offset; i++) {
             assertEquals(i, ringBuffer.get(i).getValue());
         }
     }
 
     @Test
-    public void shouldSetAtSpecificSequence() throws Exception
-    {
+    public void shouldSetAtSpecificSequence() throws Exception {
         long expectedSequence = 5;
 
         ringBuffer.claim(expectedSequence);
@@ -168,8 +157,7 @@ public class RingBufferTest
     }
 
     @Test
-    public void shouldPreventPublishersOvertakingEventProcessorWrapPoint() throws InterruptedException
-    {
+    public void shouldPreventPublishersOvertakingEventProcessorWrapPoint() throws InterruptedException {
         final int ringBufferSize = 4;
         final CountDownLatch latch = new CountDownLatch(ringBufferSize);
         final AtomicBoolean publisherComplete = new AtomicBoolean(false);
@@ -177,13 +165,10 @@ public class RingBufferTest
         final TestEventProcessor processor = new TestEventProcessor(ringBuffer.newBarrier());
         ringBuffer.setGatingSequences(processor.getSequence());
 
-        Thread thread = new Thread(new Runnable()
-        {
+        Thread thread = new Thread(new Runnable() {
             @Override
-            public void run()
-            {
-                for (int i = 0; i <= ringBufferSize; i++)
-                {
+            public void run() {
+                for (int i = 0; i <= ringBufferSize; i++) {
                     long sequence = ringBuffer.next();
                     StubEvent event = ringBuffer.get(sequence);
                     event.setValue(i);
@@ -207,8 +192,7 @@ public class RingBufferTest
     }
 
     private Future<List<StubEvent>> getMessages(final long initial, final long toWaitFor)
-        throws InterruptedException, BrokenBarrierException
-    {
+            throws InterruptedException, BrokenBarrierException {
         final CyclicBarrier cyclicBarrier = new CyclicBarrier(2);
         final SequenceBarrier sequenceBarrier = ringBuffer.newBarrier();
 
@@ -219,36 +203,28 @@ public class RingBufferTest
         return f;
     }
 
-    private static final class TestEventProcessor implements EventProcessor
-    {
+    private static final class TestEventProcessor implements EventProcessor {
         private final SequenceBarrier sequenceBarrier;
         private final Sequence sequence = new Sequence(Sequencer.INITIAL_CURSOR_VALUE);
 
-        public TestEventProcessor(final SequenceBarrier sequenceBarrier)
-        {
+        public TestEventProcessor(final SequenceBarrier sequenceBarrier) {
             this.sequenceBarrier = sequenceBarrier;
         }
 
         @Override
-        public Sequence getSequence()
-        {
+        public Sequence getSequence() {
             return sequence;
         }
 
         @Override
-        public void halt()
-        {
+        public void halt() {
         }
 
         @Override
-        public void run()
-        {
-            try
-            {
+        public void run() {
+            try {
                 sequenceBarrier.waitFor(0L);
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 throw new RuntimeException(ex);
             }
 

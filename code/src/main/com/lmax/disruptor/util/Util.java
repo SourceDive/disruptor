@@ -21,8 +21,7 @@ import com.lmax.disruptor.Sequence;
 /**
  * Set of common functions used by the Disruptor
  */
-public final class Util
-{
+public final class Util {
     /**
      * Calculate the next power of 2, greater than or equal to x.<p>
      * From Hacker's Delight, Chapter 3, Harry S. Warren Jr.
@@ -30,8 +29,7 @@ public final class Util
      * @param x Value to round up
      * @return The next power of 2 from x inclusive
      */
-    public static int ceilingNextPowerOfTwo(final int x)
-    {
+    public static int ceilingNextPowerOfTwo(final int x) {
         return 1 << (32 - Integer.numberOfLeadingZeros(x - 1));
     }
 
@@ -41,12 +39,10 @@ public final class Util
      * @param sequences to compare.
      * @return the minimum sequence found or Long.MAX_VALUE if the array is empty.
      */
-    public static long getMinimumSequence(final Sequence[] sequences)
-    {
+    public static long getMinimumSequence(final Sequence[] sequences) {
         long minimum = Long.MAX_VALUE;
 
-        for (Sequence sequence : sequences)
-        {
+        for (Sequence sequence : sequences) {
             long value = sequence.get();
             minimum = minimum < value ? minimum : value;
         }
@@ -60,11 +56,9 @@ public final class Util
      * @param processors for which to get the sequences
      * @return the array of {@link Sequence}s
      */
-    public static Sequence[] getSequencesFor(final EventProcessor... processors)
-    {
+    public static Sequence[] getSequencesFor(final EventProcessor... processors) {
         Sequence[] sequences = new Sequence[processors.length];
-        for (int i = 0; i < sequences.length; i++)
-        {
+        for (int i = 0; i < sequences.length; i++) {
             sequences[i] = processors[i].getSequence();
         }
 

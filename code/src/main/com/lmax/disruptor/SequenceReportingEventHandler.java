@@ -21,11 +21,11 @@ package com.lmax.disruptor;
  * <p>
  * Typically this would be used when the handler is performing some sort of batching operation such are writing to an IO device.
  * </p>
+ *
  * @param <T> event implementation storing the data for sharing during exchange or parallel coordination of an event.
  */
 public interface SequenceReportingEventHandler<T>
-    extends EventHandler<T>
-{
+        extends EventHandler<T> {
     /**
      * Call by the {@link BatchEventProcessor} to setup the callback.
      *

@@ -25,16 +25,14 @@ import com.lmax.disruptor.util.Util;
  *
  * @param <T> the type of entry used by the event processors.
  */
-public class EventHandlerGroup<T>
-{
+public class EventHandlerGroup<T> {
     private final Disruptor<T> disruptor;
     private final EventProcessorRepository<T> eventProcessorRepository;
     private final EventProcessor[] eventProcessors;
 
     EventHandlerGroup(final Disruptor<T> disruptor,
                       final EventProcessorRepository<T> eventProcessorRepository,
-                      final EventProcessor[] eventProcessors)
-    {
+                      final EventProcessor[] eventProcessors) {
         this.disruptor = disruptor;
         this.eventProcessorRepository = eventProcessorRepository;
         this.eventProcessors = eventProcessors;
@@ -48,11 +46,9 @@ public class EventHandlerGroup<T>
      * @return a new EventHandlerGroup combining the existing and new handlers into a
      * single dependency group.
      */
-    public EventHandlerGroup<T> and(final EventHandler<T>... handlers)
-    {
+    public EventHandlerGroup<T> and(final EventHandler<T>... handlers) {
         EventProcessor[] combinedProcessors = new EventProcessor[eventProcessors.length + handlers.length];
-        for (int i = 0; i < handlers.length; i++)
-        {
+        for (int i = 0; i < handlers.length; i++) {
             combinedProcessors[i] = eventProcessorRepository.getEventProcessorFor(handlers[i]);
         }
         System.arraycopy(eventProcessors, 0, combinedProcessors, handlers.length, eventProcessors.length);
@@ -66,12 +62,10 @@ public class EventHandlerGroup<T>
      * @param processors the processors to combine.
      * @return a new EventHandlerGroup combining the existing and new processors into a single dependency group.
      */
-    public EventHandlerGroup<T> and(final EventProcessor... processors)
-    {
+    public EventHandlerGroup<T> and(final EventProcessor... processors) {
         EventProcessor[] combinedProcessors = new EventProcessor[eventProcessors.length + processors.length];
 
-        for (EventProcessor processor : processors)
-        {
+        for (EventProcessor processor : processors) {
             eventProcessorRepository.add(processor);
         }
         System.arraycopy(processors, 0, combinedProcessors, 0, processors.length);
@@ -92,8 +86,7 @@ public class EventHandlerGroup<T>
      * @param handlers the batch handlers that will process events.
      * @return a {@link EventHandlerGroup} that can be used to set up a event processor barrier over the created event processors.
      */
-    public EventHandlerGroup<T> then(final EventHandler<T>... handlers)
-    {
+    public EventHandlerGroup<T> then(final EventHandler<T>... handlers) {
         return handleEventsWith(handlers);
     }
 
@@ -109,8 +102,7 @@ public class EventHandlerGroup<T>
      * @param handlers the batch handlers that will process events.
      * @return a {@link EventHandlerGroup} that can be used to set up a event processor barrier over the created event processors.
      */
-    public EventHandlerGroup<T> handleEventsWith(final EventHandler<T>... handlers)
-    {
+    public EventHandlerGroup<T> handleEventsWith(final EventHandler<T>... handlers) {
         return disruptor.createEventProcessors(eventProcessors, handlers);
     }
 
@@ -121,8 +113,7 @@ public class EventHandlerGroup<T>
      *
      * @return a {@link SequenceBarrier} including all the processors in this group.
      */
-    public SequenceBarrier asSequenceBarrier()
-    {
+    public SequenceBarrier asSequenceBarrier() {
         return disruptor.getRingBuffer().newBarrier(Util.getSequencesFor(eventProcessors));
     }
 }
